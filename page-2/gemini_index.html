@@ -1,0 +1,3689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frankenstein — An Interactive Reading Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — WARM EDITORIAL BOOKCLOTH & PAPER
+       ============================================================ */
+    :root {
+      --bg: #F6F2EA;
+      --bg-subtle: #EEE8DC;
+      --surface: #FFFDF8;
+      --surface-tint: #F2ECE1;
+      --ink: #1F2421;
+      --ink-soft: #4B524D;
+      --ink-muted: #6C726C;
+      --rule: #DAD1C1;
+      --rule-strong: #C4B8A3;
+
+      /* Literary Bookcloth Accents */
+      --accent: #8C3B2B;       /* Muted Oxblood / Terracotta */
+      --accent-soft: #F5E6E1;
+      --pine: #2D4A43;         /* Deep Alpine Pine */
+      --pine-soft: #E5ECEA;
+      --slate: #355068;        /* Arctic Slate Blue */
+      --slate-soft: #E6ECF1;
+      --ochre: #8A6428;        /* Antique Ochre */
+      --ochre-soft: #F4ECDC;
+      --plum: #5C455E;         /* Faded Plum */
+      --plum-soft: #EFEAF0;
+
+      /* Typography */
+      --font-serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-size: 12pt;
+
+      /* Radii & Elevation */
+      --radius-sm: 4px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-soft: 0 2px 10px rgba(31, 36, 33, 0.04), 0 10px 30px rgba(31, 36, 33, 0.04);
+      --shadow-float: 0 12px 36px rgba(31, 36, 33, 0.14);
+    }
+
+    body.sepia {
+      --bg: #EFE6D6;
+      --bg-subtle: #E5DAC6;
+      --surface: #FAF4E8;
+      --surface-tint: #ECE1CE;
+      --ink: #2B2118;
+      --ink-soft: #594A3D;
+      --ink-muted: #786757;
+      --rule: #D3C3AA;
+      --rule-strong: #BBA88A;
+    }
+
+    body.night {
+      --bg: #141718;
+      --bg-subtle: #1A1E20;
+      --surface: #1E2225;
+      --surface-tint: #252A2E;
+      --ink: #EAE4D9;
+      --ink-soft: #C0B9AD;
+      --ink-muted: #938C80;
+      --rule: #30363B;
+      --rule-strong: #434B52;
+      --accent: #D98570;
+      --accent-soft: #31211E;
+      --pine: #7EA89C;
+      --pine-soft: #1D2A27;
+      --slate: #89ABC7;
+      --slate-soft: #1E2831;
+      --ochre: #D6B06A;
+      --ochre-soft: #2D261A;
+      --plum: #B89BBB;
+      --plum-soft: #2A222B;
+      --shadow-soft: 0 6px 24px rgba(0, 0, 0, 0.28);
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: var(--font-size);
+      line-height: 1.72;
+      color: var(--ink);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(140, 59, 43, 0.035), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(45, 74, 67, 0.045), transparent 38%);
+      transition: background-color 0.3s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ============================================================
+       MASTHEAD & READING CONTROLS
+       ============================================================ */
+    .masthead {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 28px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+
+    .masthead-left {
+      max-width: 680px;
+    }
+
+    .eyebrow {
+      font-size: 0.72em;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .eyebrow::before {
+      content: "";
+      display: inline-block;
+      width: 24px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .masthead h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(2.4em, 5vw, 3.6em);
+      line-height: 1.02;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .masthead-sub {
+      margin: 10px 0 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.18em;
+      color: var(--ink-soft);
+      line-height: 1.45;
+    }
+
+    .reader-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 14px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .control-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .control-label {
+      font-size: 0.7em;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .control-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--rule);
+    }
+
+    .ctrl-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.78em;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s, color 0.18s;
+    }
+
+    .ctrl-btn:hover {
+      color: var(--ink);
+      background: var(--surface-tint);
+    }
+
+    .ctrl-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+    }
+
+    /* ============================================================
+       STICKY EDITORIAL NAVIGATION
+       ============================================================ */
+    .nav-strip {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(246, 242, 234, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    body.sepia .nav-strip {
+      background: rgba(239, 230, 214, 0.92);
+    }
+
+    body.night .nav-strip {
+      background: rgba(20, 23, 24, 0.92);
+    }
+
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-inner::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .nav-tab {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.86em;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 16px 0;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+
+    .nav-tab:hover {
+      color: var(--ink);
+    }
+
+    .nav-tab::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .nav-tab.active {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .nav-tab.active::after {
+      transform: scaleX(1);
+    }
+
+    .nav-status {
+      font-size: 0.78em;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--pine);
+    }
+
+    /* ============================================================
+       MAIN CANVAS & TYPOGRAPHY HELPERS
+       ============================================================ */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 40px 28px 80px;
+    }
+
+    .section {
+      display: none;
+      animation: fadeLift 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeLift {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-intro {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 32px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .section-kicker {
+      font-size: 0.72em;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    .section-intro h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(1.9em, 3.2vw, 2.55em);
+      font-weight: 600;
+      line-height: 1.12;
+      color: var(--ink);
+    }
+
+    .section-intro p {
+      margin: 0;
+      max-width: 68ch;
+      color: var(--ink-soft);
+    }
+
+    .reading-hint {
+      font-size: 0.84em;
+      color: var(--ink-muted);
+      margin-bottom: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Editorial Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 24px;
+    }
+
+    .panel h3 {
+      margin: 0 0 12px;
+      font-family: var(--font-serif);
+      font-size: 1.48em;
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--ink);
+    }
+
+    .prose {
+      max-width: 72ch;
+    }
+
+    .prose p {
+      margin: 0 0 14px;
+      color: var(--ink-soft);
+    }
+
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+
+    .dropcap::first-letter {
+      float: left;
+      font-family: var(--font-serif);
+      font-size: 3.4em;
+      line-height: 0.82;
+      padding: 6px 10px 0 0;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Vocabulary Terms */
+    .vocab {
+      color: var(--ink);
+      border-bottom: 1.5px dotted var(--accent);
+      cursor: pointer;
+      transition: background 0.16s, color 0.16s;
+      padding: 0 1px;
+    }
+
+    .vocab:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    #vocab-popover {
+      position: fixed;
+      z-index: 300;
+      max-width: 320px;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-float);
+      display: none;
+    }
+
+    .vp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .vp-word {
+      font-family: var(--font-serif);
+      font-size: 1.3em;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .vp-close {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 1.15em;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .vp-close:hover {
+      color: var(--ink);
+    }
+
+    .vp-def {
+      font-size: 0.92em;
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    /* Notice / Editorial Note */
+    .editorial-note {
+      background: var(--pine-soft);
+      border-radius: var(--radius-md);
+      padding: 18px 24px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: baseline;
+      border: 1px solid rgba(45, 74, 67, 0.16);
+    }
+
+    .editorial-note .note-label {
+      font-size: 0.72em;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--pine);
+      white-space: nowrap;
+    }
+
+    .editorial-note p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 0.95em;
+    }
+
+    /* Overview Grid */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 880px) {
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+
+    .arc-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    @media (max-width: 980px) {
+      .arc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .arc-grid { grid-template-columns: 1fr; }
+    }
+
+    .arc-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .arc-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--rule-strong);
+    }
+
+    .arc-num {
+      font-family: var(--font-serif);
+      font-size: 1.6em;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .arc-range {
+      font-size: 0.72em;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .arc-card h4 {
+      margin: 4px 0 0;
+      font-family: var(--font-serif);
+      font-size: 1.32em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .arc-card p {
+      margin: 0;
+      font-size: 0.92em;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .fact-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .fact-list li {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.93em;
+      color: var(--ink-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .fact-list li:last-child {
+      border-bottom: none;
+    }
+
+    .fact-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .meta-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    @media (max-width: 820px) {
+      .meta-3 { grid-template-columns: 1fr; gap: 18px; }
+    }
+
+    .meta-col h4 {
+      margin: 0 0 10px;
+      font-size: 0.74em;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .meta-col ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .meta-col li {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.92em;
+      color: var(--ink-soft);
+    }
+
+    .meta-col li:last-child {
+      border-bottom: none;
+    }
+
+    /* Pull Quote */
+    .pull-quote {
+      margin: 22px 0;
+      padding: 18px 26px;
+      border-left: 2px solid var(--accent);
+      background: var(--surface-tint);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    .pull-quote blockquote {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.32em;
+      line-height: 1.48;
+      color: var(--ink);
+    }
+
+    .pull-quote cite {
+      display: block;
+      margin-top: 8px;
+      font-style: normal;
+      font-size: 0.78em;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 0.85em;
+      font-weight: 600;
+      padding: 9px 18px;
+      border-radius: 999px;
+      border: 1px solid var(--ink);
+      background: var(--ink);
+      color: var(--surface);
+      cursor: pointer;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFDF8;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--ink-soft);
+      border-color: var(--rule-strong);
+    }
+
+    .btn.ghost:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+      background: var(--surface-tint);
+    }
+
+    .btn.done {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #FFFDF8;
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .btn.sm {
+      padding: 6px 13px;
+      font-size: 0.78em;
+    }
+
+    /* Subtle Pills & Links */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      font-size: 0.76em;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--surface-tint);
+      color: var(--ink-soft);
+      border: 1px solid var(--rule);
+      margin: 2px 5px 2px 0;
+    }
+
+    .chip.clickable {
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .chip.clickable:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chip.pine { background: var(--pine-soft); color: var(--pine); border-color: transparent; }
+    .chip.accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+    .chip.slate { background: var(--slate-soft); color: var(--slate); border-color: transparent; }
+    .chip.ochre { background: var(--ochre-soft); color: var(--ochre); border-color: transparent; }
+    .chip.plum { background: var(--plum-soft); color: var(--plum); border-color: transparent; }
+
+    /* Quizzes */
+    .quiz-item {
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .quiz-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .quiz-q {
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 10px;
+      font-size: 0.96em;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .quiz-opts.stacked {
+      flex-direction: column;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      font-family: var(--font-sans);
+      font-size: 0.9em;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink-soft);
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .quiz-opt:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .quiz-opt.correct {
+      background: var(--pine-soft);
+      border-color: var(--pine);
+      color: var(--pine);
+      font-weight: 600;
+    }
+
+    .quiz-opt.wrong {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 0.89em;
+      line-height: 1.5;
+    }
+
+    /* ============================================================
+       CHAPTER FOLIO SECTION
+       ============================================================ */
+    .progress-bar-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .progress-label {
+      font-size: 0.84em;
+      color: var(--ink-soft);
+      font-weight: 500;
+      min-width: 190px;
+    }
+
+    .progress-track {
+      flex: 1;
+      min-width: 140px;
+      height: 5px;
+      background: var(--surface-tint);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--pine);
+      transition: width 0.35s ease;
+    }
+
+    .chapter-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .chapter-layout { grid-template-columns: 1fr; }
+    }
+
+    .chapter-index {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 8px;
+      position: sticky;
+      top: 72px;
+    }
+
+    @media (max-width: 880px) {
+      .chapter-index { position: static; }
+    }
+
+    .chap-btn {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 32px 1fr 16px;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-sans);
+      font-size: 0.88em;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .chap-btn:hover {
+      background: var(--surface-tint);
+      color: var(--ink);
+    }
+
+    .chap-btn.active {
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 500;
+    }
+
+    .chap-roman {
+      font-family: var(--font-serif);
+      font-size: 1.08em;
+      font-weight: 600;
+      opacity: 0.72;
+    }
+
+    .chap-btn.active .chap-roman {
+      opacity: 0.9;
+    }
+
+    .chap-mark {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      opacity: 0.35;
+      justify-self: end;
+    }
+
+    .chap-mark.read {
+      background: var(--pine);
+      border-color: var(--pine);
+      opacity: 1;
+    }
+
+    .chap-btn.active .chap-mark.read {
+      background: #9AC6B8;
+      border-color: #9AC6B8;
+    }
+
+    .story-points {
+      list-style: none;
+      padding: 0;
+      margin: 14px 0 0;
+      counter-reset: step;
+    }
+
+    .story-points li {
+      position: relative;
+      padding: 11px 0 11px 32px;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-soft);
+      font-size: 0.96em;
+    }
+
+    .story-points li:last-child {
+      border-bottom: none;
+    }
+
+    .story-points li::before {
+      counter-increment: step;
+      content: counter(step, decimal-leading-zero);
+      position: absolute;
+      left: 0;
+      top: 13px;
+      font-family: var(--font-serif);
+      font-size: 0.95em;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .chapter-footer-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ============================================================
+       CHARACTERS GALLERY (3:4 PORTRAIT FRAMES + UPLOAD)
+       ============================================================ */
+    .filter-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 26px;
+    }
+
+    .search-field {
+      flex: 1;
+      min-width: 240px;
+      max-width: 340px;
+      padding: 9px 16px;
+      font-family: var(--font-sans);
+      font-size: 0.9em;
+      border-radius: 999px;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-field:focus {
+      border-color: var(--ink);
+    }
+
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--rule);
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.8em;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--rule-strong);
+      color: var(--ink);
+    }
+
+    .pill-btn.active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--surface);
+    }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 22px;
+    }
+
+    @media (max-width: 920px) {
+      .char-grid { grid-template-columns: 1fr; }
+    }
+
+    .char-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 138px 1fr;
+      gap: 20px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .char-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--rule-strong);
+    }
+
+    @media (max-width: 520px) {
+      .char-card {
+        grid-template-columns: 1fr;
+      }
+      .portrait-column {
+        max-width: 170px;
+      }
+    }
+
+    .portrait-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .portrait-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--rule-strong);
+      background: var(--surface-tint);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portrait-frame img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .portrait-action {
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.72em;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+      text-decoration: underline;
+      text-decoration-color: var(--rule-strong);
+      text-underline-offset: 3px;
+    }
+
+    .portrait-action:hover {
+      color: var(--accent);
+      text-decoration-color: var(--accent);
+    }
+
+    .char-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .char-header {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 8px;
+    }
+
+    .char-name {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.42em;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .char-role {
+      font-size: 0.85em;
+      color: var(--ink-muted);
+      font-style: italic;
+      font-family: var(--font-serif);
+      margin-top: 2px;
+    }
+
+    .char-desc {
+      margin: 0;
+      font-size: 0.9em;
+      color: var(--ink-soft);
+      line-height: 1.58;
+    }
+
+    .char-detail-list {
+      font-size: 0.87em;
+      color: var(--ink-soft);
+      background: var(--surface-tint);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      line-height: 1.55;
+      margin-top: auto;
+    }
+
+    .char-detail-list strong {
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       RELATIONSHIP VISUALIZATION SUITE
+       ============================================================ */
+    .viz-mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-tint);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.82em;
+      font-weight: 600;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(31, 36, 33, 0.08);
+    }
+
+    .viz-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+    }
+
+    .viz-workspace {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .viz-workspace { grid-template-columns: 1fr; }
+    }
+
+    .viz-stage {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .viz-canvas-wrap {
+      width: 100%;
+      overflow-x: auto;
+      position: relative;
+    }
+
+    #viz-svg {
+      width: 100%;
+      height: auto;
+      min-width: 640px;
+      display: block;
+      user-select: none;
+    }
+
+    .viz-toolbar-overlay {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      gap: 4px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 4px;
+      box-shadow: var(--shadow-soft);
+      z-index: 5;
+    }
+
+    .zoom-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-size: 0.95em;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zoom-btn:hover {
+      background: var(--surface-tint);
+    }
+
+    .viz-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px 20px;
+      padding: 13px 20px;
+      border-top: 1px solid var(--rule);
+      background: var(--surface-tint);
+      font-size: 0.8em;
+      color: var(--ink-soft);
+    }
+
+    .legend-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 18px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .legend-swatch {
+      width: 18px;
+      height: 2.5px;
+      border-radius: 2px;
+    }
+
+    .legend-swatch.dashed {
+      background: transparent;
+      border-top: 2px dashed;
+      height: 0;
+    }
+
+    /* Interactive Hover Tooltip inside viz */
+    #viz-tooltip {
+      position: fixed;
+      z-index: 250;
+      pointer-events: none;
+      background: var(--surface);
+      border: 1px solid var(--rule-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      box-shadow: var(--shadow-float);
+      max-width: 260px;
+      font-size: 0.82em;
+      color: var(--ink-soft);
+      display: none;
+    }
+
+    #viz-tooltip strong {
+      display: block;
+      color: var(--ink);
+      font-family: var(--font-serif);
+      font-size: 1.15em;
+      margin-bottom: 2px;
+    }
+
+    /* Side Dossier Panel */
+    .dossier {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      position: sticky;
+      top: 72px;
+      max-height: 760px;
+      overflow-y: auto;
+    }
+
+    @media (max-width: 980px) {
+      .dossier { position: static; max-height: none; }
+    }
+
+    .dossier h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 1.48em;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .dossier-sub {
+      font-size: 0.82em;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .conn-card {
+      padding: 11px 13px;
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      margin-bottom: 9px;
+      background: var(--surface-tint);
+      cursor: pointer;
+      transition: border-color 0.16s, background 0.16s;
+    }
+
+    .conn-card:hover {
+      border-color: var(--rule-strong);
+      background: var(--bg);
+    }
+
+    .conn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 3px;
+    }
+
+    .conn-name {
+      font-weight: 600;
+      font-size: 0.9em;
+      color: var(--ink);
+    }
+
+    .conn-type {
+      font-size: 0.68em;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .conn-label {
+      font-size: 0.82em;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 2px;
+    }
+
+    .conn-desc {
+      font-size: 0.82em;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* Editorial SVG Node & Edge styles */
+    .node-group {
+      cursor: grab;
+      transition: opacity 0.22s ease;
+    }
+
+    .node-group:active {
+      cursor: grabbing;
+    }
+
+    .node-group.dim {
+      opacity: 0.16;
+    }
+
+    .edge-path {
+      fill: none;
+      cursor: pointer;
+      transition: opacity 0.22s ease, stroke-width 0.22s ease;
+    }
+
+    .edge-path.dim {
+      opacity: 0.07;
+    }
+
+    .edge-badge {
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .chord-ribbon {
+      cursor: pointer;
+      transition: fill-opacity 0.22s ease;
+    }
+
+    .chord-arc {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+
+    /* Clean Directory Table */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9em;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.72em;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding: 12px 14px;
+      border-bottom: 1.5px solid var(--rule-strong);
+    }
+
+    td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--rule);
+      vertical-align: top;
+      color: var(--ink-soft);
+    }
+
+    td strong {
+      color: var(--ink);
+    }
+
+    /* ============================================================
+       THEMES ACCORDION
+       ============================================================ */
+    .theme-item {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .theme-item.open {
+      border-color: var(--rule-strong);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .theme-trigger {
+      width: 100%;
+      border: none;
+      background: transparent;
+      padding: 22px 26px;
+      display: grid;
+      grid-template-columns: 44px 1fr 28px;
+      align-items: center;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      color: var(--ink);
+    }
+
+    .theme-trigger:hover {
+      background: var(--surface-tint);
+    }
+
+    .theme-index {
+      font-family: var(--font-serif);
+      font-size: 1.5em;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .theme-heading {
+      font-family: var(--font-serif);
+      font-size: 1.4em;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .theme-summary-line {
+      font-size: 0.85em;
+      color: var(--ink-muted);
+      margin-top: 3px;
+    }
+
+    .theme-plus {
+      font-size: 1.4em;
+      color: var(--ink-muted);
+      text-align: right;
+      transition: transform 0.25s;
+    }
+
+    .theme-item.open .theme-plus {
+      transform: rotate(45deg);
+      color: var(--accent);
+    }
+
+    .theme-panel {
+      display: none;
+      padding: 0 26px 26px 86px;
+      border-top: 1px solid var(--rule);
+    }
+
+    @media (max-width: 680px) {
+      .theme-panel { padding: 0 20px 22px; }
+    }
+
+    .theme-item.open .theme-panel {
+      display: block;
+    }
+
+    .theme-examples {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0;
+    }
+
+    .theme-examples li {
+      padding: 9px 0 9px 18px;
+      position: relative;
+      color: var(--ink-soft);
+      border-bottom: 1px solid var(--rule);
+      font-size: 0.94em;
+    }
+
+    .theme-examples li:last-child {
+      border-bottom: none;
+    }
+
+    .theme-examples li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18px;
+      width: 6px;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .reflection-box {
+      background: var(--surface-tint);
+      border: 1px solid var(--rule);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+      margin-top: 16px;
+    }
+
+    .sample-answer {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
+      font-size: 0.92em;
+      color: var(--pine);
+      display: none;
+    }
+
+    .sample-answer.show {
+      display: block;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--rule);
+      background: var(--surface);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--ink-muted);
+      font-size: 0.84em;
+    }
+
+    footer strong {
+      font-family: var(--font-serif);
+      font-size: 1.15em;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Hidden file input for portrait upload */
+    #portrait-uploader {
+      display: none;
+    }
+
+    .skip-link {
+      border: none;
+      background: none;
+      color: var(--accent);
+      font-family: var(--font-sans);
+      font-size: 0.82em;
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Hidden file uploader so readers can attach saved portraits to any card -->
+  <input type="file" id="portrait-uploader" accept="image/*" />
+
+  <!-- Masthead -->
+  <header class="masthead">
+    <div class="masthead-left">
+      <div class="eyebrow">An Interactive Reading Companion</div>
+      <h1>Frankenstein</h1>
+      <p class="masthead-sub">A clear, chapter-by-chapter guide to the ten-chapter retelling of the story — its people, their bonds, and its enduring ideas.</p>
+    </div>
+
+    <div class="reader-bar" aria-label="Reading display controls">
+      <div class="control-cluster" role="group" aria-label="Text size">
+        <span class="control-label">Size</span>
+        <button class="ctrl-btn active" id="fs-12" onclick="setFontSize('12pt', this)">12pt</button>
+        <button class="ctrl-btn" id="fs-135" onclick="setFontSize('13.5pt', this)">13.5pt</button>
+        <button class="ctrl-btn" id="fs-15" onclick="setFontSize('15pt', this)">15pt</button>
+      </div>
+      <span class="control-divider"></span>
+      <div class="control-cluster" role="group" aria-label="Paper tone">
+        <span class="control-label">Paper</span>
+        <button class="ctrl-btn active" id="th-ivory" onclick="setPaper('ivory', this)">Ivory</button>
+        <button class="ctrl-btn" id="th-sepia" onclick="setPaper('sepia', this)">Sepia</button>
+        <button class="ctrl-btn" id="th-night" onclick="setPaper('night', this)">Night</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Navigation Strip -->
+  <nav class="nav-strip" aria-label="Primary sections">
+    <div class="nav-inner">
+      <div class="nav-tabs">
+        <button class="nav-tab active" data-tab="overview" onclick="switchTab('overview', this)">Overview</button>
+        <button class="nav-tab" data-tab="chapters" onclick="switchTab('chapters', this)">Chapters I–X</button>
+        <button class="nav-tab" data-tab="characters" onclick="switchTab('characters', this)">Characters</button>
+        <button class="nav-tab" data-tab="map" onclick="switchTab('map', this)">Relationship Map</button>
+        <button class="nav-tab" data-tab="themes" onclick="switchTab('themes', this)">Themes</button>
+      </div>
+      <div class="nav-status">
+        <span class="status-dot"></span>
+        <span id="nav-progress">0 of 10 chapters read</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <div class="reading-hint">
+      <span>Reading note: click any <span class="vocab" data-word="ambition">underlined word</span> anywhere on the page for a plain-English definition.</span>
+    </div>
+
+    <!-- =========================================================
+         SECTION 1: OVERVIEW
+         ========================================================= -->
+    <section id="sec-overview" class="section active">
+      <div class="section-intro">
+        <span class="section-kicker">Part One</span>
+        <h2>The Story at a Glance</h2>
+        <p>Before diving into individual chapters, trace the full arc of the novel from the frozen North Pole back to Geneva, Ingolstadt, and the Scottish islands.</p>
+      </div>
+
+      <div class="editorial-note">
+        <span class="note-label">Common Mix-Up</span>
+        <p><strong>Frankenstein</strong> is the name of the young scientist, <strong>Victor Frankenstein</strong>, not the creature he builds. The creature is never given a name in the book.</p>
+      </div>
+
+      <div class="overview-grid">
+        <div class="panel prose">
+          <h3>Summary of the Whole Book</h3>
+          <p class="dropcap">The story opens aboard a ship trapped in the ice near the North Pole. An English explorer, <strong>Captain Robert Walton</strong>, rescues a thin, exhausted stranger from a drifting dogsled. That man is <strong>Victor Frankenstein</strong>, a scientist from Geneva. Hearing Walton speak of risking his life for fame and discovery, Victor shares his tragic story as a quiet warning about unchecked <span class="vocab" data-word="curiosity">curiosity</span> and <span class="vocab" data-word="ambition">ambition</span>.</p>
+          <p>As a university student at Ingolstadt, Victor discovers how to bring dead matter to life. He builds an eight-foot-tall <span class="vocab" data-word="creature">creature</span>, yet when it opens its eyes, Victor flees in horror and leaves it alone in the world. The creature begins life innocent and eager for kindness, like a newborn child. After humans scream, beat, and shoot him solely because of how he looks, sorrow turns into <span class="vocab" data-word="revenge">revenge</span>.</p>
+          <p>One by one, the people Victor loves are destroyed — his little brother William, the innocent servant Justine, his closest friend Henry Clerval, and his bride Elizabeth — while his father dies of grief. Victor chases the creature all the way to the Arctic and dies of fever on Walton's ship. That night, the creature weeps over Victor's body in deep <span class="vocab" data-word="guilt">guilt</span> and steps out into the darkness to end his own life.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Three Voices in the Book</h3>
+          <ul class="fact-list">
+            <li>
+              <strong>Captain Robert Walton</strong>
+              <span>Frames the story in letters to his sister Margaret in Chapter 1 and at the end of Chapter 10.</span>
+            </li>
+            <li>
+              <strong>Victor Frankenstein</strong>
+              <span>Tells his childhood, experiment, losses, and chase to Walton across Chapters 2–5 and 9–10.</span>
+            </li>
+            <li>
+              <strong>The Creature</strong>
+              <span>Tells his own memories of loneliness, the De Lacey family, and anger inside a mountain hut in Chapters 6–8.</span>
+            </li>
+          </ul>
+          <div style="margin-top:16px;">
+            <button class="btn ghost sm" onclick="switchTab('chapters')">Begin Reading Chapters</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Four-Act Story Arc -->
+      <div class="arc-grid">
+        <article class="arc-card">
+          <div class="arc-range">Chapters I – III</div>
+          <div class="arc-num">01</div>
+          <h4>The Experiment</h4>
+          <p>Walton rescues Victor on the Arctic ice. Victor recalls his loving upbringing in Geneva, his university obsession, and the night he gives life to the creature — only to flee in fear.</p>
+        </article>
+        <article class="arc-card">
+          <div class="arc-range">Chapters IV – V</div>
+          <div class="arc-num">02</div>
+          <h4>First Losses</h4>
+          <p>Henry Clerval nurses Victor back to health. Word arrives that little William has been <span class="vocab" data-word="strangled">strangled</span>. Innocent Justine is blamed and sentenced to death while Victor keeps silent.</p>
+        </article>
+        <article class="arc-card">
+          <div class="arc-range">Chapters VI – VIII</div>
+          <div class="arc-num">03</div>
+          <h4>The Creature's Tale</h4>
+          <p>High on Montanvert, the creature explains how he secretly helped and learned from the De Lacey family, only to be beaten away. Broken by rejection, he asks Victor to build him a female <span class="vocab" data-word="companion">companion</span>.</p>
+        </article>
+        <article class="arc-card">
+          <div class="arc-range">Chapters IX – X</div>
+          <div class="arc-num">04</div>
+          <h4>Revenge &amp; Farewell</h4>
+          <p>Victor destroys the unfinished second creature in Scotland. In fury, the creature murders Henry and Elizabeth. Victor dies pursuing him north; the creature mourns his maker and disappears.</p>
+        </article>
+      </div>
+
+      <!-- Places / Victims / Outcome -->
+      <div class="panel">
+        <div class="meta-3">
+          <div class="meta-col">
+            <h4>Key Settings</h4>
+            <ul>
+              <li>St Petersburgh, Archangel &amp; the North Pole</li>
+              <li>Naples, Lake Como &amp; Geneva</li>
+              <li>Thonon &amp; University of Ingolstadt</li>
+              <li>Valley of Chamounix &amp; Montanvert</li>
+              <li>London, Edinburgh, Orkney Islands &amp; Ireland</li>
+              <li>The Black Sea &amp; Russia</li>
+            </ul>
+          </div>
+          <div class="meta-col">
+            <h4>Lives Lost</h4>
+            <ul>
+              <li>Victor's Mother — scarlet fever</li>
+              <li>William Frankenstein — strangled by the creature</li>
+              <li>Justine Moritz — wrongly executed after being framed</li>
+              <li>Henry Clerval — strangled on an Irish beach</li>
+              <li>Elizabeth Lavenza — killed on her wedding night</li>
+              <li>Alphonse Frankenstein — dies of grief</li>
+            </ul>
+          </div>
+          <div class="meta-col">
+            <h4>Survivors &amp; Closing</h4>
+            <ul>
+              <li><strong>Ernest Frankenstein</strong> — the only surviving member of the Frankenstein family</li>
+              <li><strong>Captain Walton &amp; his crew</strong> — turn back safely for England</li>
+              <li><strong>Margaret Saville</strong> — awaiting Walton's return at home</li>
+              <li><strong>The De Lacey family &amp; Safie</strong> — leave Switzerland safely before the fire</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overview Comprehension Check -->
+      <div class="panel">
+        <h3>Quick Check</h3>
+        <p style="margin:0 0 12px; color:var(--ink-muted); font-size:0.9em;">Five short statements to check your grasp of the whole book.</p>
+        <div id="whole-quiz"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 2: CHAPTERS I–X
+         ========================================================= -->
+    <section id="sec-chapters" class="section">
+      <div class="section-intro">
+        <span class="section-kicker">Part Two</span>
+        <h2>Chapters I to X</h2>
+        <p>Select any chapter from the index to read a clear summary, key passage, character links, and a single comprehension check.</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <span class="progress-label" id="prog-label">0 of 10 chapters completed</span>
+        <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+        <button class="btn ghost sm" onclick="resetProgress()">Clear progress</button>
+      </div>
+
+      <div class="chapter-layout">
+        <aside class="chapter-index" id="chapter-list" aria-label="Chapter index"></aside>
+        <article id="chapter-detail"></article>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 3: CHARACTERS
+         ========================================================= -->
+    <section id="sec-characters" class="section">
+      <div class="section-intro">
+        <span class="section-kicker">Part Three</span>
+        <h2>Dramatis Personae</h2>
+        <p>Every named figure and supporting role mentioned in the ten chapters. Click <em>Place portrait</em> beneath any frame to insert your saved portrait image into that card.</p>
+      </div>
+
+      <div class="filter-toolbar">
+        <input type="text" id="char-search" class="search-field" placeholder="Search by name, role, or chapter..." oninput="renderCharacters()" />
+        <div class="filter-pills">
+          <button class="pill-btn active" onclick="setCharFilter('all', this)">All</button>
+          <button class="pill-btn" onclick="setCharFilter('main', this)">Main Figures</button>
+          <button class="pill-btn" onclick="setCharFilter('family', this)">Households</button>
+          <button class="pill-btn" onclick="setCharFilter('delacey', this)">The De Laceys</button>
+          <button class="pill-btn" onclick="setCharFilter('minor', this)">Supporting Roles</button>
+        </div>
+      </div>
+
+      <div class="char-grid" id="char-grid"></div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 4: RELATIONSHIP VISUALIZATION SUITE
+         ========================================================= -->
+    <section id="sec-map" class="section">
+      <div class="section-intro">
+        <span class="section-kicker">Part Four</span>
+        <h2>Character Relationship Map</h2>
+        <p>Explore how the characters connect across three interactive views: a draggable constellation network, a proportional chord diagram, and a compact relationship matrix.</p>
+      </div>
+
+      <!-- Mode Switcher & Focus Group -->
+      <div class="viz-mode-bar">
+        <div class="segmented" role="tablist" aria-label="Visualization mode">
+          <button class="seg-btn active" id="mode-network" onclick="setVizMode('network', this)">Network Graph</button>
+          <button class="seg-btn" id="mode-chord" onclick="setVizMode('chord', this)">Chord Diagram</button>
+          <button class="seg-btn" id="mode-matrix" onclick="setVizMode('matrix', this)">Matrix View</button>
+        </div>
+
+        <div class="filter-pills" id="subset-pills">
+          <button class="pill-btn active" onclick="setMapSubset('full', this)">Full Story</button>
+          <button class="pill-btn" onclick="setMapSubset('household', this)">Frankenstein Family</button>
+          <button class="pill-btn" onclick="setMapSubset('delacey', this)">De Lacey Cottage</button>
+          <button class="pill-btn" onclick="setMapSubset('outer', this)">Science, Law &amp; Voyage</button>
+        </div>
+      </div>
+
+      <!-- Relationship Type Filters -->
+      <div class="viz-controls-row">
+        <div class="filter-pills">
+          <span style="font-size:0.74em; letter-spacing:0.12em; text-transform:uppercase; font-weight:700; color:var(--ink-muted); align-self:center; margin-right:6px;">Filter bonds</span>
+          <button class="pill-btn active" data-rtype="all" onclick="setRelFilter('all', this)">All Bonds</button>
+          <button class="pill-btn" data-rtype="family" onclick="setRelFilter('family', this)">Family &amp; Love</button>
+          <button class="pill-btn" data-rtype="conflict" onclick="setRelFilter('conflict', this)">Conflict &amp; Tragedy</button>
+          <button class="pill-btn" data-rtype="creator" onclick="setRelFilter('creator', this)">Creation</button>
+          <button class="pill-btn" data-rtype="mentor" onclick="setRelFilter('mentor', this)">Duty, Law &amp; Witness</button>
+        </div>
+        <button class="btn ghost sm" onclick="clearVizFocus()">Reset view</button>
+      </div>
+
+      <!-- Workspace: Visual Canvas + Dossier -->
+      <div class="viz-workspace">
+        <div class="viz-stage">
+          <div class="viz-toolbar-overlay" id="zoom-controls" aria-label="Zoom controls">
+            <button class="zoom-btn" title="Zoom in" onclick="zoomNetwork(1.18)">+</button>
+            <button class="zoom-btn" title="Zoom out" onclick="zoomNetwork(0.85)">&minus;</button>
+            <button class="zoom-btn" title="Reset zoom" onclick="resetNetworkZoom()">&deg;</button>
+          </div>
+          <div class="viz-canvas-wrap">
+            <svg id="viz-svg" viewBox="0 0 1000 620" role="img" aria-label="Interactive character relationship visualization"></svg>
+          </div>
+          <div class="viz-legend">
+            <div class="legend-items">
+              <span class="legend-item"><span class="legend-swatch" style="background:#2D4A43;"></span> Family, Love &amp; Friendship</span>
+              <span class="legend-item"><span class="legend-swatch dashed" style="border-color:#8C3B2B;"></span> Conflict, Rejection &amp; Harm</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#355068;"></span> Creator &amp; Creation</span>
+              <span class="legend-item"><span class="legend-swatch" style="background:#8A6428;"></span> Mentor, Law &amp; Witness</span>
+            </div>
+            <span id="viz-hint-text">Click a character to inspect bonds; drag nodes to rearrange.</span>
+          </div>
+        </div>
+
+        <aside class="dossier" id="viz-dossier" aria-live="polite"></aside>
+      </div>
+
+      <!-- Plain-English Directory Table -->
+      <div class="panel" style="margin-top:26px;">
+        <h3>Relationship Index</h3>
+        <p style="margin:0 0 14px; color:var(--ink-muted); font-size:0.9em;">Every connection currently shown in the visualization above, listed plainly.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Character</th>
+                <th>Bond</th>
+                <th>Connected To</th>
+                <th>What Happens in the Book</th>
+              </tr>
+            </thead>
+            <tbody id="rel-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         SECTION 5: CORE THEMES
+         ========================================================= -->
+    <section id="sec-themes" class="section">
+      <div class="section-intro">
+        <span class="section-kicker">Part Five</span>
+        <h2>Core Themes</h2>
+        <p>A theme is a central idea explored throughout a story. Select any row below to read how each theme appears in the book, along with a short question to think through.</p>
+      </div>
+
+      <div id="themes-list"></div>
+
+      <div class="panel" style="margin-top:26px; background:var(--surface-tint);">
+        <h3>Credible Reading Sources</h3>
+        <p style="margin:0 0 10px; color:var(--ink-soft); font-size:0.92em;">The thematic notes above draw on established educational literature guides:</p>
+        <ul class="fact-list">
+          <li><strong>BBC Bitesize — Frankenstein</strong><span>Core themes of ambition, dangerous knowledge, isolation, prejudice, justice, and revenge.</span></li>
+          <li><strong>The British Library — Discovering Literature: Frankenstein</strong><span>Ideas of scientific creation, hubris, and a creator's moral duty.</span></li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Tooltip for Map / Chord / Matrix -->
+  <div id="viz-tooltip"></div>
+
+  <!-- Vocabulary Popover -->
+  <div id="vocab-popover" role="dialog" aria-live="polite">
+    <div class="vp-head">
+      <span class="vp-word" id="vp-title"></span>
+      <button class="vp-close" onclick="closeVocab()" aria-label="Close definition">&times;</button>
+    </div>
+    <div class="vp-def" id="vp-def"></div>
+  </div>
+
+  <footer>
+    <strong>Frankenstein</strong> — An Interactive Reading Companion<br />
+    Written in plain English and grounded strictly in the ten-chapter book.
+  </footer>
+
+  <script>
+    /* ============================================================
+       1. VOCABULARY (Plain English Only)
+       ============================================================ */
+    const VOCAB = {
+      ambition: "A strong wish to achieve greatness, fame, or power.",
+      curiosity: "A strong desire to learn or discover something unknown.",
+      creature: "A living being. In this book, it refers to the tall being Victor builds.",
+      revenge: "Hurting someone back because of pain or harm they caused you.",
+      guilt: "A heavy, sorrowful feeling when you know you have done wrong.",
+      obsessed: "Focused on one single idea so completely that you neglect everything else.",
+      strangled: "Killed by tightly squeezing someone's throat so they cannot breathe.",
+      miserable: "Deeply unhappy and suffering great pain.",
+      companion: "A close friend or partner who stays beside you so you are not alone.",
+      innocent: "Not guilty of the crime they are blamed for.",
+      locket: "A small pendant on a necklace that holds a miniature portrait inside.",
+      prejudice: "Judging someone unfairly because of how they look before knowing their character.",
+      isolation: "Being completely alone and cut off from human warmth and society.",
+      abandon: "To walk away from someone and stop caring for or protecting them.",
+      consequences: "The results — often serious or painful — that follow a choice.",
+      sacrifice: "To give up something valuable, such as safety or life, for a goal.",
+      adopt: "To take another person's child into your family and raise them as your own.",
+      testify: "To speak honestly in a court of law about what you know.",
+      devastated: "Overwhelmed by shock, heartbreak, and grief.",
+      framed: "Tricked into looking guilty of a crime committed by someone else.",
+      disgust: "A strong feeling that something is dreadful or deeply unpleasant.",
+      magistrate: "A judge or local official who hears cases and handles crimes."
+    };
+
+    /* ============================================================
+       2. OVERVIEW QUIZ
+       ============================================================ */
+    const WHOLE_QUIZ = [
+      {
+        q: "1. 'Frankenstein' is the name of the tall creature brought to life in the laboratory.",
+        opts: ["True", "False"],
+        ans: 1,
+        note: "False. Victor Frankenstein is the scientist. The creature has no name in the book."
+      },
+      {
+        q: "2. Captain Robert Walton rescues Victor from the drifting ice near the North Pole.",
+        opts: ["True", "False"],
+        ans: 0,
+        note: "True. In Chapter 1, Walton invites the cold, thin stranger aboard his ship."
+      },
+      {
+        q: "3. The creature is cruel from the very first moment he opens his eyes.",
+        opts: ["True", "False"],
+        ans: 1,
+        note: "False. He begins life gentle and curious, helping the De Laceys until repeated rejection turns him bitter."
+      },
+      {
+        q: "4. Justine Moritz steals the locket and murders young William.",
+        opts: ["True", "False"],
+        ans: 1,
+        note: "False. The creature strangles William and slips the locket into Justine's pocket while she sleeps in a barn."
+      },
+      {
+        q: "5. At the close of the book, Walton turns his ship back toward England.",
+        opts: ["True", "False"],
+        ans: 0,
+        note: "True. When the ice cracks and his crew refuses to continue, Walton chooses safety and heads home."
+      }
+    ];
+
+    /* ============================================================
+       3. CHAPTERS I–X (Strictly grounded in the 10-chapter PDF)
+       ============================================================ */
+    const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+    const CHAPTERS = [
+      {
+        num: 1,
+        title: "Letters from the North",
+        setting: "St Petersburgh, Archangel, and a ship near the North Pole",
+        characters: ["Captain Robert Walton", "Margaret Saville", "Victor Frankenstein", "The Creature", "Walton's Sailors"],
+        points: [
+          "Captain Robert Walton writes letters to his sister Margaret in England. Hoping to win glory at the North Pole, he hires a ship in Archangel and sets sail, though he admits he feels lonely without a close friend.",
+          "In August, thick ice and fog trap the ship. When the mist clears, the crew watches in amazement as a gigantic figure speeds past on a dogsled.",
+          "The next morning, another sled drifts close on a sheet of ice with only one dog still alive. Walton persuades the thin, freezing stranger to come aboard for warmth and soup.",
+          "The man is Victor Frankenstein, who says he is chasing the giant rider. Walton feels glad to have found a wise, gentle friend at last.",
+          "When Walton says he would <span class='vocab' data-word='sacrifice'>sacrifice</span> his own life for knowledge, Victor turns angry and sorrowful. He promises to share his entire story tomorrow so Walton will not repeat his mistake."
+        ],
+        quote: "You want knowledge and wisdom, like I once did. I paid the price for my curiosity. I want you to hear my story so that you don't make the same mistake.",
+        quoteBy: "Victor Frankenstein — Chapter I",
+        quiz: {
+          q: "Why does Victor decide to tell Captain Walton his past?",
+          opts: [
+            "He hopes Walton will help him build a second vessel.",
+            "He wants to warn Walton not to pay the same price for curiosity and ambition.",
+            "He wants Walton to deliver a message to Geneva."
+          ],
+          ans: 1,
+          note: "Victor recognizes his own younger hunger for glory in Walton and hopes his story will save him."
+        }
+      },
+      {
+        num: 2,
+        title: "Childhood and Ingolstadt",
+        setting: "Naples, Lake Como, Geneva, Thonon, and University of Ingolstadt",
+        characters: ["Victor Frankenstein", "Alphonse Frankenstein", "Victor's Mother", "Elizabeth Lavenza", "Henry Clerval", "Cornelius Agrippa", "Professor Waldman"],
+        points: [
+          "Victor begins his tale. Born in Naples to a wealthy, respected family from Geneva, he enjoys a warm and loving childhood.",
+          "When Victor is five, his kind mother visits poor villagers at Lake Como and <span class='vocab' data-word='adopt'>adopts</span> Elizabeth Lavenza, a fair, golden-haired orphan whose German mother died in childbirth.",
+          "When Victor is seven, his mother gives birth to another son and the family moves home to Geneva. Victor's closest friend is Henry Clerval, a merchant's son who loves adventure and plays.",
+          "At thirteen, during a rainy stay at an inn in Thonon, Victor finds a book by Cornelius Agrippa about nature, ghosts, creation, and life. He reads everything by Agrippa he can find.",
+          "Just before Victor leaves for the University of Ingolstadt at seventeen, Elizabeth catches scarlet fever. Victor's mother nurses her back to health, catches the illness herself, and dies — praying on her deathbed that Victor and Elizabeth will marry.",
+          "At university, Professor Waldman speaks passionately of scientists controlling nature. He invites Victor to his laboratory and gives him a reading list that changes Victor's life forever."
+        ],
+        quote: "I hungered for knowledge as a child — little did I know that knowledge would one day destroy me.",
+        quoteBy: "Victor Frankenstein — Chapter II",
+        quiz: {
+          q: "How did Victor's mother die?",
+          opts: [
+            "In a storm on Lake Como.",
+            "She caught scarlet fever while nursing Elizabeth back to health.",
+            "She fell ill while visiting Ingolstadt."
+          ],
+          ans: 1,
+          note: "Elizabeth recovered, but Victor's mother was not strong enough to survive the fever herself."
+        }
+      },
+      {
+        num: 3,
+        title: "The Creation",
+        setting: "University of Ingolstadt and Victor's apartment",
+        characters: ["Victor Frankenstein", "The Creature", "Henry Clerval"],
+        points: [
+          "Victor excels in chemistry and natural philosophy. For two years he does not return home to Geneva, growing <span class='vocab' data-word='obsessed'>obsessed</span> with how the human body works.",
+          "After hundreds of experiments, he uncovers how to give life to lifeless matter — a secret he firmly refuses to share with Walton.",
+          "He gathers parts from places where the dead are kept to build an eight-foot-tall human being, neglecting sleep, food, letters from his father, and his failing health.",
+          "On a cold November night at one in the morning, the <span class='vocab' data-word='creature'>creature</span> opens a dull yellow eye: muscles visible beneath thin yellow skin, thin lips, watery eyes, and black hair.",
+          "Filled with horror and <span class='vocab' data-word='disgust'>disgust</span>, Victor runs to his bedroom. Waking to find the creature smiling at his bedside and making strange sounds, he flees outside to hide in the courtyard all night.",
+          "The next morning, drenched and terrified, he meets Henry Clerval arriving to study at Ingolstadt. Back at the apartment, the creature is gone. Victor collapses with a raging fever, yelling for Henry to save him."
+        ],
+        quote: "I had dreamed about that moment for months, but when I saw the creature, I was filled with horror and disgust.",
+        quoteBy: "Victor Frankenstein — Chapter III",
+        quiz: {
+          q: "How does Victor react when the creature stands by his bed and smiles?",
+          opts: [
+            "He calmly tries to teach the creature simple words.",
+            "He rushes out of the room and hides in the courtyard all night.",
+            "He fetches Professor Waldman right away."
+          ],
+          ans: 1,
+          note: "Victor is horrified by the result of his two-year obsession and abandons his creation immediately."
+        }
+      },
+      {
+        num: 4,
+        title: "News from Geneva",
+        setting: "Ingolstadt, Secheron, and Plainpalais",
+        characters: ["Victor Frankenstein", "Henry Clerval", "Elizabeth Lavenza", "Alphonse Frankenstein", "Ernest Frankenstein", "William Frankenstein", "Justine Moritz", "The Creature"],
+        points: [
+          "Henry cares for Victor through the entire winter. In spring, he hands Victor a warm letter from Elizabeth describing life at home: Ernest (now sixteen, preferring hills and rowing to books, hoping to join the Swiss army), the gentle servant Justine returning after her mother's death, and sweet little William.",
+          "Henry thoughtfully clears away every piece of laboratory equipment. Turning away from science, Victor spends several calm months studying oriental languages with Henry.",
+          "Heavy snow delays Victor's journey home until spring. In May, a terrible letter arrives from his father, Alphonse: little William has been found <span class='vocab' data-word='strangled'>strangled</span> after an evening walk at Plainpalais.",
+          "Elizabeth blames herself because she had given William a valuable <span class='vocab' data-word='locket'>locket</span> holding a portrait of Victor's mother, and it disappeared from his body.",
+          "Victor hurries to Geneva. With the city gates closed at night, he stays in Secheron and walks to Plainpalais during a thunderstorm. In the lightning flash, he spots the creature moving among the trees and knows instantly who murdered William."
+        ],
+        quote: "The monster I had created had murdered my brother... My desire to create life had resulted in death.",
+        quoteBy: "Victor Frankenstein — Chapter IV",
+        quiz: {
+          q: "Why does Elizabeth blame herself for William's murder?",
+          opts: [
+            "She let William walk into the forest alone at dawn.",
+            "She gave him a valuable locket that went missing from his body.",
+            "She encouraged Victor to leave for Ingolstadt."
+          ],
+          ans: 1,
+          note: "The family assumes a thief murdered William in order to steal the missing locket."
+        }
+      },
+      {
+        num: 5,
+        title: "Justine's Trial",
+        setting: "Geneva and the Valley of Chamounix",
+        characters: ["Victor Frankenstein", "Ernest Frankenstein", "Alphonse Frankenstein", "Elizabeth Lavenza", "Justine Moritz"],
+        points: [
+          "Victor enters his father's house at five in the morning. Afraid his family would call him mad, he says nothing about seeing the creature.",
+          "Ernest reveals that the gentle servant girl, Justine Moritz, has been charged with William's murder because another servant found the mother's <span class='vocab' data-word='locket'>locket</span> inside her pocket.",
+          "At the trial, a market-woman says she saw Justine looking confused near Plainpalais the next morning. Justine explains she was visiting her aunt in Chene, searched for William when she heard he was missing, slept in a barn, and cannot explain how the locket appeared in her pocket.",
+          "Elizabeth <span class='vocab' data-word='testify'>testifies</span> that Justine is loving and trustworthy, and Victor tries to persuade the judges they are wrong. Even so, <span class='vocab' data-word='innocent'>innocent</span> Justine is found guilty and sentenced to death the next day.",
+          "Crushed by <span class='vocab' data-word='guilt'>guilt</span> and fear that the creature will strike again, Victor still cannot confess. In mid-August, he rides to the quiet Valley of Chamounix, where snow-capped peaks and forests bring him his first deep sleep in weeks."
+        ],
+        quote: "We all love Justine very much, and none of us think that she's capable of murder.",
+        quoteBy: "Elizabeth Lavenza — Chapter V",
+        quiz: {
+          q: "Why does Victor stay silent about who truly killed William?",
+          opts: [
+            "He believes his family would never believe a story about a monster and would think him mad.",
+            "He secretly doubts whether the creature was at Plainpalais.",
+            "He arrives in Geneva too late to attend the trial."
+          ],
+          ans: 0,
+          note: "Fearing disbelief and shame, Victor withholds the truth while Justine faces execution."
+        }
+      },
+      {
+        num: 6,
+        title: "Meeting on Montanvert",
+        setting: "Montanvert, a mountain hut, and the creature's early memories",
+        characters: ["Victor Frankenstein", "The Creature", "Old Man De Lacey", "Agatha De Lacey", "Felix De Lacey"],
+        points: [
+          "Victor climbs to the summit of Montanvert and sees the creature hurrying toward him. Victor shouts insults and tries to attack him.",
+          "The creature stays calm, saying he was once good and kind until cruel treatment changed him. Curious to hear the truth about William, Victor follows him to a nearby hut by the fire.",
+          "The creature remembers his first days in the forest near Ingolstadt like a newborn child: eating berries, finding a cloak for warmth, delighting in birdsong, and learning to build a fire from wood left by beggars.",
+          "Seeking food, he entered an old man's hut, sending the man fleeing in terror. Later, at a small village, children screamed, a woman fainted, and villagers drove him out with sticks and stones.",
+          "Frightened of humans, he settled in a wooden shed beside a quiet cottage. Looking through a tiny gap in a boarded window, he watched a gentle old man playing guitar, a sad young woman, and a hard-working young man."
+        ],
+        quote: "I used to be good and kind, but I've been treated so badly that I've become cruel.",
+        quoteBy: "The Creature — Chapter VI",
+        quiz: {
+          q: "What happened when the hungry creature walked into a village cottage?",
+          opts: [
+            "The villagers offered him milk and a place to sleep.",
+            "Children screamed, a woman fainted, and villagers pelted him with sticks and stones.",
+            "A farmer invited him to chop wood for money."
+          ],
+          ans: 1,
+          note: "Fear of his appearance caused the villagers to attack him before he could speak or harm anyone."
+        }
+      },
+      {
+        num: 7,
+        title: "The De Lacey Cottage",
+        setting: "The De Lacey family cottage in Switzerland",
+        characters: ["The Creature", "Old Man De Lacey", "Felix De Lacey", "Agatha De Lacey", "Safie", "Safie's Father"],
+        points: [
+          "Watching daily, the creature learns the old man is blind and the family is poor. When food runs short, the son and daughter quietly give their own shares to their father.",
+          "Moved by their goodness, the creature stops taking vegetables from their garden and secretly chops firewood for them in the night.",
+          "Through winter, he learns spoken words — beginning with 'fire', 'milk', 'bread', and 'wood' — and learns their names: Agatha, Felix, and Father, of the De Lacey family.",
+          "In spring, a graceful woman named Safie arrives on horseback. The creature learns the family's past: Felix helped Safie's unfairly imprisoned merchant father escape from Paris to Italy, and French authorities punished the De Laceys by stripping away their home and wealth.",
+          "Longing for friendship, the creature approaches the blind old man while he is alone. The old man welcomes him warmly by the fire. Moments later Felix, Agatha, and Safie enter: Agatha faints, Safie flees, and Felix strikes him with a stick. <span class='vocab' data-word='devastated'>Devastated</span>, the creature runs away."
+        ],
+        quote: "Save and protect me! You are my family! You are my friends! Please help me!",
+        quoteBy: "The Creature — Chapter VII",
+        quiz: {
+          q: "Why did the creature choose to visit the old man De Lacey when the others were out?",
+          opts: [
+            "Because the old man was blind and could not judge him by his face.",
+            "Because the old man spoke a language only the creature knew.",
+            "Because he wanted to steal food from the table."
+          ],
+          ans: 0,
+          note: "The creature hoped the blind man's kindness would let him hear a gentle heart without seeing a frightening face."
+        }
+      },
+      {
+        num: 8,
+        title: "Revenge and a Promise",
+        setting: "The cottage, a forest river, Geneva, and the journey to England",
+        characters: ["The Creature", "Victor Frankenstein", "Felix De Lacey", "William Frankenstein", "Justine Moritz", "Alphonse Frankenstein", "Elizabeth Lavenza", "Henry Clerval"],
+        points: [
+          "The next morning, two landlords visit and Felix insists his family must leave at once to protect his father, sister, and wife. In despair and rage, the creature burns down the empty cottage and sets out for Geneva to find Victor.",
+          "Along the journey, he pulls a young girl from a river to save her — yet a man shoots him in the shoulder. In agonizing pain, the creature swears <span class='vocab' data-word='revenge'>revenge</span> against humanity.",
+          "Reaching Geneva, he catches young William, hoping a child might learn to see his heart. When William cries out that his father is Frankenstein, the creature <span class='vocab' data-word='strangled'>strangles</span> him, takes his locket, and plants it on sleeping Justine inside a barn so she will be <span class='vocab' data-word='framed'>framed</span>.",
+          "Finishing his tale in the hut, the creature demands a female <span class='vocab' data-word='companion'>companion</span>. He vows that if he has one being to love him, they will vanish from Europe forever. Victor reluctantly agrees.",
+          "Back in Geneva, Victor tells his father he will marry Elizabeth after studying further in England. Traveling with Henry through Germany and France, Victor reaches England in December, hoping the creature will follow him far from home."
+        ],
+        quote: "I have killed because no one loves me and because I am alone in this world.",
+        quoteBy: "The Creature — Chapter VIII",
+        quiz: {
+          q: "What does the creature promise if Victor builds him a female partner?",
+          opts: [
+            "They will settle quietly near Geneva.",
+            "They will leave Europe forever and never bother Victor again.",
+            "He will confess to William's murder in court."
+          ],
+          ans: 1,
+          note: "He insists companionship will make him good again and promises to disappear from Europe."
+        }
+      },
+      {
+        num: 9,
+        title: "The Broken Promise",
+        setting: "London, Edinburgh, Orkney Islands, Ireland, and Paris",
+        characters: ["Victor Frankenstein", "Henry Clerval", "The Creature", "Judge Kirwin", "Alphonse Frankenstein", "Elizabeth Lavenza"],
+        points: [
+          "After months in London and a week with a friend in Edinburgh, Victor leaves Henry and rents a remote hut on the Orkney Islands in Scotland to work alone on the female creature.",
+          "One evening he pauses to weigh the <span class='vocab' data-word='consequences'>consequences</span>: the second creature might be even more dangerous, might reject the first, or the two might have children. Looking up to see the creature staring through the window, Victor tears the unfinished body to pieces.",
+          "Hours later, the creature bursts into Victor's bedroom in fury, declaring himself Victor's master and leaving a chilling threat: 'I will be with you on your wedding night!'",
+          "Victor sails to join Henry in Perth, but fierce winds blow his small boat across to Ireland. Fishermen seize him because a strangled man was found on the shore near a boat just like his.",
+          "Judge Kirwin brings Victor to view the victim — it is Henry Clerval. Victor spends two months delirious in a prison bed until Alphonse arrives to care for him. Proven to have been on the Orkney Islands during the murder, Victor is cleared and sails home with his father, writing from Paris to promise Elizabeth a wedding soon."
+        ],
+        quote: "You are my creator, but I am your master. You'll pay for what you've done. I will go now, but remember, I will be with you on your wedding night!",
+        quoteBy: "The Creature — Chapter IX",
+        quiz: {
+          q: "Why does Victor tear the unfinished female creature to pieces?",
+          opts: [
+            "His laboratory instruments break beyond repair.",
+            "He fears she might be even worse or that two creatures might have children.",
+            "Henry Clerval discovers the hut and forbids it."
+          ],
+          ans: 1,
+          note: "Victor decides he cannot risk unleashing a second dangerous being upon the world."
+        }
+      },
+      {
+        num: 10,
+        title: "The Wedding Night and the Ice",
+        setting: "Geneva, Lake Como, Russia, and Walton's ship in the Arctic",
+        characters: ["Victor Frankenstein", "Elizabeth Lavenza", "The Creature", "Alphonse Frankenstein", "Ernest Frankenstein", "Genevan Magistrate", "Captain Robert Walton", "Margaret Saville", "Walton's Sailors"],
+        points: [
+          "Ten days after returning to Geneva, Victor marries Elizabeth and travels to Lake Como. Carrying a gun, he asks Elizabeth to go to bed while he patrols outside — expecting the creature to attack him.",
+          "A scream breaks the silence. Victor rushes in too late: the creature has murdered Elizabeth. In the moonlight at the window, the creature smiles and points at her before vanishing into the night.",
+          "Victor hurries back to Geneva. Ernest and Alphonse are safe, but Alphonse falls gravely ill from grief and dies within days. Victor tells a Genevan <span class='vocab' data-word='magistrate'>magistrate</span> the truth; when the judge doubts the creature can be caught, Victor swears to hunt him alone.",
+          "He pursues the creature across Europe, to the Black Sea, across Russia, and north onto the ice — until Walton's crew rescues him. Victor begs Walton to kill the creature if he ever appears.",
+          "Walton's letters resume. Trapped in ice again, the sailors refuse to push onward, and Walton turns back toward England once the ice cracks. Victor dies of a severe fever the night before.",
+          "Hearing a voice inside Victor's cabin, Walton discovers the creature weeping over Victor's body and pleading for forgiveness. Explaining that human cruelty turned his heart to stone, the creature vows no one else will suffer, leaps through the cabin window, and disappears into the night to end his own life."
+        ],
+        quote: "I was created to love, not to kill. All I wanted was to be loved and accepted, but humans hurt and rejected me and the pain and suffering turned my heart to stone.",
+        quoteBy: "The Creature — Chapter X",
+        quiz: {
+          q: "What does the creature do when he enters Victor's cabin after Victor dies?",
+          opts: [
+            "He celebrates victory and threatens Walton's sailors.",
+            "He weeps in guilt, begs for forgiveness, and leaves to end his own life.",
+            "He steals Walton's logs and vanishes silently."
+          ],
+          ans: 1,
+          note: "Filled with remorse, the creature says he hates himself even more than Walton does and chooses peace in death."
+        }
+      }
+    ];
+
+    /* ============================================================
+       4. BESPOKE SVG PORTRAIT EMBLEMS (Refined Literary Fallbacks)
+       ============================================================ */
+    const EMBLEMS = {
+      flask: `<svg viewBox="0 0 120 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="120" height="160" fill="#E8ECEF"/>
+        <circle cx="60" cy="64" r="38" fill="none" stroke="#355068" stroke-width="0.7" opacity="0.3"/>
+        <path d="M51 34h18M55 34v25L36 96a6 6 0 0 0 5.4 8.6h37.2A6 6 0 0 0 84 96L65 59V34" fill="none" stroke="#2D4153" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M43 87c10-5 24 5 34 0" fill="none" stroke="#8C3B2B" stroke-width="1.3" opacity="0.8"/>
+        <path d="M60 19v7M52 23l3 4M68 23l-3 4" stroke="#8A6428" stroke-width="1.2" stroke-linecap="round"/>
+        <text x="60" y="135" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="13" letter-spacing="3" fill="#355068" font-weight="600">VF</text>
+      </svg>`,
+      peak: `<svg viewBox="0 0 120 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="120" height="160" fill="#ECE6E1"/>
+        <circle cx="60" cy="64" r="38" fill="none" stroke="#8C3B2B" stroke-width="0.7" opacity="0.3"/>
+        <path d="M22 98l26-44 13 21 15-28 22 51z" fill="none" stroke="#6B3328" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M48 54l5 9M76 47l-3 10" stroke="#8C3B2B" stroke-width="1.1" opacity="0.6"/>
+        <circle cx="84" cy="34" r="5" fill="none" stroke="#8A6428" stroke-width="1.1" opacity="0.7"/>
+        <text x="60" y="135" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="11" letter-spacing="2.5" fill="#8C3B2B" font-weight="600">VIII</text>
+      </svg>`,
+      compass: `<svg viewBox="0 0 120 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="120" height="160" fill="#E6ECEE"/>
+        <circle cx="60" cy="64" r="31" fill="none" stroke="#355068" stroke-width="1.3"/>
+        <circle cx="60" cy="64" r="24" fill="none" stroke="#355068" stroke-width="0.6" opacity="0.5"/>
+        <polygon points="60,36 65,64 60,92 55,64" fill="none" stroke="#355068" stroke-width="1.2"/>
+        <polygon points="32,64 60,59 88,64 60,69" fill="none" stroke="#8A6428" stroke-width="1.1"/>
+        <circle cx="60" cy="64" r="3" fill="#355068"/>
+        <text x="60" y="135" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="13" letter-spacing="3" fill="#355068" font-weight="600">RW</text>
+      </svg>`,
+      lake: `<svg viewBox="0 0 120 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="120" height="160" fill="#EAEBE4"/>
+        <circle cx="60" cy="64" r="36" fill="none" stroke="#2D4A43" stroke-width="0.7" opacity="0.35"/>
+        <path d="M26 70c8-6 18-6 26 0s18 6 26 0 12-4 16-1" fill="none" stroke="#2D4A43" stroke-width="1.4"/>
+        <path d="M32 82c7-4 14-4 21 0s15 4 21 0 10-3 14-1" fill="none" stroke="#2D4A43" stroke-width="1" opacity="0.7"/>
+        <path d="M60 59c0-11 9-18 13-22-1 9-4 18-13 22zM60 59c0-11-9-18-13-22 1 9 4 18 13 22z" fill="none" stroke="#8C3B2B" stroke-width="1.2"/>
+        <text x="60" y="135" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="13" letter-spacing="3" fill="#2D4A43" font-weight="600">EL</text>
+      </svg>`
+    };
+
+    function monogramSvg(initials, tint, ink) {
+      return `<svg viewBox="0 0 120 160" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
+        <rect width="120" height="160" fill="${tint}"/>
+        <rect x="12" y="12" width="96" height="136" fill="none" stroke="${ink}" stroke-width="0.7" opacity="0.35"/>
+        <circle cx="60" cy="70" r="28" fill="none" stroke="${ink}" stroke-width="1.1" opacity="0.5"/>
+        <text x="60" y="76" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="22" letter-spacing="2" fill="${ink}" font-weight="600">${initials}</text>
+        <line x1="42" y1="112" x2="78" y2="112" stroke="${ink}" stroke-width="0.8" opacity="0.4"/>
+      </svg>`;
+    }
+
+    /* ============================================================
+       5. CHARACTERS (Every character mentioned in the book)
+       ============================================================ */
+    const CHARACTERS = [
+      {
+        id: "victor", name: "Victor Frankenstein", role: "Scientist from Geneva",
+        group: "main", groupLabel: "Main", chapters: "Ch. I–X",
+        emblem: EMBLEMS.flask,
+        desc: "Eldest son of a respected Swiss family, born in Naples. Bright, devoted to his loved ones, yet dangerously <span class='vocab' data-word='obsessed'>obsessed</span> with uncovering the secret of life at Ingolstadt.",
+        actions: "Creates an eight-foot-tall being, flees in horror, stays silent during Justine's trial, destroys the unfinished female creature in Scotland, and hunts his creation north.",
+        fate: "Dies of fever aboard Captain Walton's ship in the Arctic."
+      },
+      {
+        id: "monster", name: "The Creature", role: "Victor's unnamed creation",
+        group: "main", groupLabel: "Main", chapters: "Ch. I, III, IV, VI–X",
+        emblem: EMBLEMS.peak,
+        desc: "Eight feet tall, with muscles showing beneath thin yellow skin, thin lips, watery yellow eyes, and black hair. Beneath his frightening look, he begins life gentle, thoughtful, and deeply lonely.",
+        actions: "Learns to speak while secretly helping the De Laceys. After humans reject, beat, and shoot him, he kills William, frames Justine, and murders Henry and Elizabeth.",
+        fate: "Weeps over Victor's body in deep <span class='vocab' data-word='guilt'>guilt</span> and leaves the ship to end his own life."
+      },
+      {
+        id: "walton", name: "Captain Robert Walton", role: "Arctic explorer & narrator",
+        group: "main", groupLabel: "Main", chapters: "Ch. I & X",
+        emblem: EMBLEMS.compass,
+        desc: "An English captain sailing north for discovery and glory. Lonely without a companion, he welcomes Victor warmly aboard his vessel.",
+        actions: "Records the entire story in letters to his sister Margaret, cares for dying Victor, and listens to the creature's final confession.",
+        fate: "Listens to his crew and turns back safely for England."
+      },
+      {
+        id: "elizabeth", name: "Elizabeth Lavenza", role: "Victor's adopted sister & wife",
+        group: "main", groupLabel: "Main", chapters: "Ch. II–V, VIII–X",
+        emblem: EMBLEMS.lake,
+        desc: "Adopted at Lake Como when Victor was five — fair, golden-haired, gentle, and deeply loyal to everyone in the Frankenstein home.",
+        actions: "Comforts the family after Victor's mother dies, blames herself for giving William the locket, bravely <span class='vocab' data-word='testify'>testifies</span> for Justine, and marries Victor.",
+        fate: "Murdered by the creature at Lake Como on her wedding night."
+      },
+      {
+        id: "henry", name: "Henry Clerval", role: "Victor's closest friend",
+        group: "main", groupLabel: "Main", chapters: "Ch. II–IV, VIII–IX",
+        emblem: monogramSvg("HC", "#E5ECEA", "#2D4A43"),
+        desc: "Son of a Genevese merchant who loves adventure, books, and languages far more than business. Warm, patient, and steadfast.",
+        actions: "Nurses Victor through fever for months, clears away his lab equipment, studies languages beside him, and travels with him to England and Scotland.",
+        fate: "Strangled by the creature on a beach in Ireland."
+      },
+      {
+        id: "alphonse", name: "Alphonse Frankenstein", role: "Victor's father",
+        group: "family", groupLabel: "Household", chapters: "Ch. II, IV, V, VIII–X",
+        emblem: monogramSvg("AF", "#E6ECF1", "#355068"),
+        desc: "A respected, generous Swiss gentleman who cares deeply for his children's happiness and sends Victor to study at Ingolstadt.",
+        actions: "Informs Victor of William's death, encourages Victor's marriage to Elizabeth, and travels to Ireland to nurse Victor in prison and bring him home.",
+        fate: "Falls ill from grief after Elizabeth's murder and dies a few days later."
+      },
+      {
+        id: "mother", name: "Victor's Mother", role: "Madame Frankenstein",
+        group: "family", groupLabel: "Household", chapters: "Ch. II (noted IV, V, X)",
+        emblem: monogramSvg("MF", "#EFEAF0", "#5C455E"),
+        desc: "A kind, generous woman who visits and helps poor village families. Her first name is never given in the book.",
+        actions: "Adopts Elizabeth at Lake Como and stays constantly at her bedside during scarlet fever, praying before her death that Victor and Elizabeth will wed.",
+        fate: "Catches scarlet fever from Elizabeth and dies before Victor leaves for university."
+      },
+      {
+        id: "william", name: "William Frankenstein", role: "Victor's youngest brother",
+        group: "family", groupLabel: "Household", chapters: "Ch. IV, V, VIII",
+        emblem: monogramSvg("WF", "#F4ECDC", "#8A6428"),
+        desc: "A sweet, bright child — tall for his age with blue eyes, dark eyelashes, and curly hair — cherished by the entire household.",
+        actions: "Plays at Plainpalais wearing his mother's locket; shouts his father's name, Frankenstein, when the creature grabs him.",
+        fate: "Strangled by the creature at Plainpalais — his first victim."
+      },
+      {
+        id: "ernest", name: "Ernest Frankenstein", role: "Victor's younger brother",
+        group: "family", groupLabel: "Household", chapters: "Ch. II, IV, V, IX, X",
+        emblem: monogramSvg("EF", "#E5ECEA", "#2D4A43"),
+        desc: "Born when Victor was seven (sixteen in Chapter 4). Unlike Victor, he dislikes books, loves climbing hills and rowing, and wants to join the Swiss army.",
+        actions: "Plays with William before he vanishes and welcomes Victor home with news of Justine's arrest.",
+        fate: "Survives — the sole remaining member of the Frankenstein family."
+      },
+      {
+        id: "justine", name: "Justine Moritz", role: "Servant in the Frankenstein home",
+        group: "family", groupLabel: "Household", chapters: "Ch. IV, V, VIII",
+        emblem: monogramSvg("JM", "#F5E6E1", "#8C3B2B"),
+        desc: "A clever, sweet, gentle young woman treated with affection by the family. She briefly left to nurse her own sick mother until she died.",
+        actions: "Visits her aunt in Chene on the night of William's murder, looks for him, and sleeps in a barn where the creature hides the locket in her pocket.",
+        fate: "Unfairly <span class='vocab' data-word='framed'>framed</span>, convicted of murder, and sentenced to death."
+      },
+      {
+        id: "margaret", name: "Margaret Saville", role: "Captain Walton's sister",
+        group: "family", groupLabel: "Walton's Family", chapters: "Ch. I & X",
+        emblem: monogramSvg("MS", "#E6ECF1", "#355068"),
+        desc: "Walton's beloved sister in England, deeply worried about his perilous voyage north.",
+        actions: "Never appears in person, yet every letter telling the story is addressed to her.",
+        fate: "Remains safely at home awaiting Walton's return."
+      },
+      {
+        id: "oldman", name: "Old Man De Lacey", role: "Blind French father",
+        group: "delacey", groupLabel: "De Lacey", chapters: "Ch. VI–VIII",
+        emblem: monogramSvg("DL", "#F4ECDC", "#8A6428"),
+        desc: "A gentle blind man living in poverty in Switzerland after his family lost everything in Paris. Plays the guitar and sings.",
+        actions: "Unable to see the creature's face, he welcomes him kindly by the fire and listens warmly to his words.",
+        fate: "Moves away immediately with his family after the creature's visit."
+      },
+      {
+        id: "felix", name: "Felix De Lacey", role: "Son of Old Man De Lacey",
+        group: "delacey", groupLabel: "De Lacey", chapters: "Ch. VI–VIII",
+        emblem: monogramSvg("FD", "#F4ECDC", "#8A6428"),
+        desc: "Hard-working and loyal, chopping wood, tending fields, reading aloud, and giving his food to his blind father.",
+        actions: "Rescued Safie's father from jail in Paris (leading to his family's exile) and marries Safie. Strikes the creature with a stick in panic when he finds him inside the cottage.",
+        fate: "Moves his family away permanently before the creature burns the cottage."
+      },
+      {
+        id: "agatha", name: "Agatha De Lacey", role: "Daughter of Old Man De Lacey",
+        group: "delacey", groupLabel: "De Lacey", chapters: "Ch. VI–VIII",
+        emblem: monogramSvg("AD", "#F4ECDC", "#8A6428"),
+        desc: "A kind, sad young woman who cares for the cottage and quietly shares her food with her blind father.",
+        actions: "Brings warmth to the home alongside Felix and Safie; faints immediately on seeing the creature.",
+        fate: "Leaves the cottage safely with her family."
+      },
+      {
+        id: "safie", name: "Safie", role: "Felix's beloved & wife",
+        group: "delacey", groupLabel: "De Lacey", chapters: "Ch. VII–VIII",
+        emblem: monogramSvg("S", "#F4ECDC", "#8A6428"),
+        desc: "Graceful young woman with long black hair, dark eyes, and a fine singing voice, daughter of a merchant unfairly jailed in Paris.",
+        actions: "Returns to the Swiss cottage in spring, restores joy to the De Laceys, and marries Felix. Flees in terror when the creature appears.",
+        fate: "Leaves Switzerland safely with Felix, Agatha, and Old Man De Lacey."
+      },
+      {
+        id: "waldman", name: "Professor Waldman", role: "Lecturer at Ingolstadt",
+        group: "minor", groupLabel: "Supporting", chapters: "Ch. II",
+        emblem: monogramSvg("PW", "#EFEAF0", "#5C455E"),
+        desc: "A friendly, inspiring science professor whose lectures praise humanity's power to understand and control nature.",
+        actions: "Listens to Victor's ideas, shows him his laboratory and instruments, and gives him a reading list that sets Victor on his path.",
+        fate: "Not mentioned again after Chapter II."
+      },
+      {
+        id: "agrippa", name: "Cornelius Agrippa", role: "Philosopher & author",
+        group: "minor", groupLabel: "Supporting", chapters: "Ch. II",
+        emblem: monogramSvg("CA", "#EFEAF0", "#5C455E"),
+        desc: "Writer of old books exploring nature, philosophy, ghosts, devils, creation, and life.",
+        actions: "Victor discovers his book at age thirteen in Thonon, sparking his hunger for hidden knowledge.",
+        fate: "Appears only through his writings."
+      },
+      {
+        id: "kirwin", name: "Judge Kirwin", role: "Judge in Ireland",
+        group: "minor", groupLabel: "Supporting", chapters: "Ch. IX",
+        emblem: monogramSvg("JK", "#EFEAF0", "#5C455E"),
+        desc: "The Irish judge who examines the murder of a young man found strangled on the shore.",
+        actions: "Shows Victor the body of Henry Clerval and oversees the inquiry until proof from the Orkney Islands clears Victor.",
+        fate: "Clears and releases Victor."
+      },
+      {
+        id: "magistrate", name: "Genevan Magistrate", role: "Judge in Geneva",
+        group: "minor", groupLabel: "Supporting", chapters: "Ch. X",
+        emblem: monogramSvg("GM", "#EFEAF0", "#5C455E"),
+        desc: "The local judge to whom Victor confesses the full story of the creature after losing Elizabeth and his father.",
+        actions: "Listens with disbelief and horror, promises to help, yet doubts such a swift being can ever be caught.",
+        fate: "Unable to capture the creature."
+      },
+      {
+        id: "minor_bg", name: "Other Supporting Figures", role: "Family, witnesses & travelers",
+        group: "minor", groupLabel: "Supporting", chapters: "Ch. I–X",
+        emblem: monogramSvg("...", "#EEE8DC", "#5C635E"),
+        desc: "Brief figures who keep the world of the novel vivid and believable:",
+        actions: "<strong>Lake Como:</strong> Elizabeth's birth parents, the peasant couple, and the village priest. <strong>Geneva &amp; Paris:</strong> Henry's merchant father, Justine's mother and aunt (Chene), Safie's jailed merchant father, and the De Laceys' two landlords. <strong>Along the Journey:</strong> Walton's sailors, Justine's trial witnesses (a market-woman, neighbour, and servant), frightened villagers, a drowning girl and the man who shoots the creature, an Edinburgh host, Irish fishermen, Russian peasants, and Arctic seaside villagers.",
+        fate: "Appear briefly to move events forward and reflect human fear and sympathy."
+      }
+    ];
+
+    /* ============================================================
+       6. RELATIONSHIP DATA (Single clean source for ALL 3 visualizations)
+       ============================================================ */
+    const REL_COLORS = {
+      family: "#2D4A43",
+      conflict: "#8C3B2B",
+      creator: "#355068",
+      mentor: "#8A6428"
+    };
+
+    const REL_LABELS = {
+      family: "Family & Love",
+      conflict: "Conflict & Tragedy",
+      creator: "Creation",
+      mentor: "Duty, Law & Witness"
+    };
+
+    const NODES_ALL = [
+      { id: "victor",     label: "Victor",        short: "Victor",    role: "Scientist",        group: "main",    x: 430, y: 280, r: 30, color: "#355068" },
+      { id: "monster",    label: "The Creature",  short: "Creature",  role: "Creation",         group: "main",    x: 660, y: 280, r: 30, color: "#8C3B2B" },
+      { id: "elizabeth",  label: "Elizabeth",     short: "Elizabeth", role: "Adopted Sis/Wife", group: "family",  x: 430, y: 120, r: 24, color: "#2D4A43" },
+      { id: "alphonse",   label: "Alphonse",      short: "Alphonse",  role: "Father",           group: "family",  x: 245, y: 145, r: 23, color: "#2D4A43" },
+      { id: "mother",     label: "Mother",        short: "Mother",    role: "Madame F.",        group: "family",  x: 135, y: 245, r: 22, color: "#5C455E" },
+      { id: "ernest",     label: "Ernest",        short: "Ernest",    role: "Brother",          group: "family",  x: 245, y: 345, r: 22, color: "#2D4A43" },
+      { id: "william",    label: "William",       short: "William",   role: "Youngest Brother", group: "family",  x: 590, y: 115, r: 21, color: "#8A6428" },
+      { id: "justine",    label: "Justine",       short: "Justine",   role: "Servant",          group: "family",  x: 785, y: 150, r: 21, color: "#8C3B2B" },
+      { id: "henry",      label: "Henry Clerval", short: "Henry",     role: "Best Friend",      group: "main",    x: 560, y: 455, r: 24, color: "#2D4A43" },
+      { id: "walton",     label: "Capt. Walton",  short: "Walton",    role: "Explorer",         group: "main",    x: 255, y: 490, r: 24, color: "#355068" },
+      { id: "margaret",   label: "Margaret",      short: "Margaret",  role: "Walton's Sister",  group: "family",  x: 105, y: 470, r: 20, color: "#5C455E" },
+      { id: "oldman",     label: "Old De Lacey",  short: "De Lacey",  role: "Blind Father",     group: "delacey", x: 855, y: 300, r: 22, color: "#8A6428" },
+      { id: "felix",      label: "Felix",         short: "Felix",     role: "De Lacey Son",     group: "delacey", x: 855, y: 415, r: 21, color: "#8A6428" },
+      { id: "agatha",     label: "Agatha",        short: "Agatha",    role: "De Lacey Daughter",group: "delacey", x: 755, y: 485, r: 20, color: "#8A6428" },
+      { id: "safie",      label: "Safie",         short: "Safie",     role: "Felix's Wife",     group: "delacey", x: 925, y: 500, r: 20, color: "#8A6428" },
+      { id: "sfather",    label: "Safie's Dad",   short: "Merchant",  role: "Exiled Merchant",  group: "outer",   x: 920, y: 350, r: 18, color: "#6C726C" },
+      { id: "waldman",    label: "Prof. Waldman", short: "Waldman",   role: "Lecturer",         group: "outer",   x: 340, y: 45,  r: 20, color: "#5C455E" },
+      { id: "agrippa",    label: "Agrippa",       short: "Agrippa",   role: "Philosopher",      group: "outer",   x: 180, y: 60,  r: 19, color: "#5C455E" },
+      { id: "kirwin",     label: "Judge Kirwin",  short: "Kirwin",    role: "Irish Judge",      group: "outer",   x: 425, y: 550, r: 20, color: "#5C455E" },
+      { id: "magistrate", label: "Magistrate",    short: "Magistrate",role: "Genevan Judge",    group: "outer",   x: 115, y: 365, r: 19, color: "#5C455E" }
+    ];
+
+    const EDGES_ALL = [
+      { from: "victor",     to: "monster",    type: "creator",  label: "Created & abandoned",   detail: "Victor builds the creature in Ch. III, flees in horror, destroys his female partner in Ch. IX, and chases him north." },
+      { from: "victor",     to: "elizabeth",  type: "family",   label: "Adopted sister to wife",detail: "Raised together in Geneva, they love each other deeply and marry in Ch. X." },
+      { from: "monster",    to: "elizabeth",  type: "conflict", label: "Murdered (Ch. X)",      detail: "Seeking revenge, the creature murders Elizabeth at Lake Como on her wedding night." },
+      { from: "victor",     to: "henry",      type: "family",   label: "Closest friends",       detail: "Henry nurses Victor through illness, clears his lab, and journeys with him to Britain." },
+      { from: "monster",    to: "henry",      type: "conflict", label: "Strangled (Ch. IX)",    detail: "After Victor breaks his promise, the creature strangles Henry on an Irish beach." },
+      { from: "victor",     to: "william",    type: "family",   label: "Brothers",              detail: "William is Victor's bright, sweet youngest brother." },
+      { from: "monster",    to: "william",    type: "conflict", label: "Strangled (Ch. IV)",    detail: "Hearing the name Frankenstein, the creature strangles William as his first victim." },
+      { from: "monster",    to: "justine",    type: "conflict", label: "Framed (Ch. V)",        detail: "The creature hides William's locket in sleeping Justine's pocket so she is executed." },
+      { from: "elizabeth",  to: "justine",    type: "family",   label: "Defends at trial",      detail: "Elizabeth testifies in court that Justine is gentle and could never commit murder." },
+      { from: "alphonse",   to: "victor",     type: "family",   label: "Father & son",          detail: "Alphonse cares for Victor, visits him in Irish prison, and dies of grief after Ch. X." },
+      { from: "mother",     to: "victor",     type: "family",   label: "Mother & son",          detail: "Victor's kind mother hopes he and Elizabeth will marry one day." },
+      { from: "mother",     to: "elizabeth",  type: "family",   label: "Adopted & nursed",      detail: "She adopts Elizabeth at Lake Como and dies of scarlet fever while caring for her." },
+      { from: "alphonse",   to: "ernest",     type: "family",   label: "Father & son",          detail: "Alphonse wishes Ernest to study; Ernest prefers the outdoors and the Swiss army." },
+      { from: "victor",     to: "ernest",     type: "family",   label: "Brothers",              detail: "Ernest welcomes Victor back to Geneva and survives as the last Frankenstein." },
+      { from: "walton",     to: "victor",     type: "family",   label: "Rescued & befriended",  detail: "Walton rescues Victor on the Arctic ice and listens to his final warning." },
+      { from: "walton",     to: "monster",    type: "mentor",   label: "Final meeting (Ch. X)", detail: "Walton finds the creature weeping over Victor's body and hears his last words." },
+      { from: "walton",     to: "margaret",   type: "family",   label: "Brother & sister",      detail: "Walton sends every letter describing the voyage and Victor's tale to Margaret." },
+      { from: "monster",    to: "oldman",     type: "mentor",   label: "Kind welcome (Ch. VII)",detail: "Blind to the creature's face, Old De Lacey welcomes him warmly by the fire." },
+      { from: "monster",    to: "felix",      type: "conflict", label: "Beaten away",           detail: "Felix strikes the creature with a stick in panic and moves the family away." },
+      { from: "monster",    to: "agatha",     type: "conflict", label: "Fainted in fear",       detail: "Agatha faints the moment she sees the creature inside the cottage." },
+      { from: "monster",    to: "safie",      type: "conflict", label: "Fled in fear",          detail: "Safie runs from the cottage when she sees the creature." },
+      { from: "oldman",     to: "felix",      type: "family",   label: "Father & son",          detail: "Felix works hard and shares his food quietly with his blind father." },
+      { from: "oldman",     to: "agatha",     type: "family",   label: "Father & daughter",     detail: "Agatha tends the home and listens to her father's guitar." },
+      { from: "felix",      to: "agatha",     type: "family",   label: "Brother & sister",      detail: "They care together for their blind father in poverty." },
+      { from: "felix",      to: "safie",      type: "family",   label: "Love & marriage",       detail: "Felix met Safie in Paris and later marries her at the Swiss cottage." },
+      { from: "safie",      to: "sfather",    type: "family",   label: "Daughter & father",     detail: "Unfairly jailed in Paris, he took Safie to Italy after escaping." },
+      { from: "felix",      to: "sfather",    type: "mentor",   label: "Freed from prison",     detail: "Felix helped him escape, causing French authorities to exile the De Laceys." },
+      { from: "waldman",    to: "victor",     type: "mentor",   label: "University mentor",     detail: "Showed Victor his laboratory and inspired his experiments at Ingolstadt." },
+      { from: "agrippa",    to: "victor",     type: "mentor",   label: "Early influence",       detail: "Agrippa's books at Thonon sparked Victor's curiosity at age thirteen." },
+      { from: "kirwin",     to: "victor",     type: "mentor",   label: "Cleared of murder",     detail: "Examined Henry's murder case and released Victor once proof arrived." },
+      { from: "kirwin",     to: "henry",      type: "mentor",   label: "Investigated death",    detail: "Showed Henry's strangled body to Victor in Ireland." },
+      { from: "magistrate", to: "victor",     type: "mentor",   label: "Heard confession",      detail: "Listened with disbelief and doubted the creature could be caught." }
+    ];
+
+    const SUBSETS = {
+      full: ["victor","monster","elizabeth","alphonse","mother","ernest","william","justine","henry","walton","margaret","oldman","felix","agatha","safie"],
+      household: ["victor","monster","elizabeth","alphonse","mother","ernest","william","justine","henry"],
+      delacey: ["monster","oldman","felix","agatha","safie","sfather"],
+      outer: ["victor","monster","henry","walton","margaret","waldman","agrippa","kirwin","magistrate"]
+    };
+
+    /* Dedicated clean layout coordinates per subset */
+    const SUBSET_COORDS = {
+      full: {
+        victor:    [390, 295], monster: [615, 295], elizabeth: [410, 125],
+        alphonse:  [215, 165], mother:  [115, 280], ernest:    [215, 395],
+        william:   [565, 115], justine: [735, 145], henry:     [505, 480],
+        walton:    [265, 515], margaret:[100, 515], oldman:    [840, 260],
+        felix:     [865, 390], agatha:  [735, 485], safie:     [845, 520]
+      },
+      household: {
+        victor:   [430, 310], monster: [715, 310], elizabeth: [430, 120],
+        alphonse: [200, 160], mother:  [125, 310], ernest:    [200, 465],
+        william:  [675, 130], justine: [835, 210], henry:     [565, 495]
+      },
+      delacey: {
+        oldman: [365, 215], felix: [590, 185], agatha: [215, 395],
+        safie:  [785, 295], sfather: [785, 490], monster: [480, 455]
+      },
+      outer: {
+        victor: [495, 285], monster: [725, 285], walton: [230, 415],
+        margaret: [105, 520], henry: [705, 135], waldman: [495, 100],
+        agrippa: [250, 125], kirwin: [735, 470], magistrate: [480, 500]
+      }
+    };
+
+    /* ============================================================
+       7. CORE THEMES (Credible literary sources, plain English)
+       ============================================================ */
+    const THEMES = [
+      {
+        num: "I",
+        title: "Dangerous Knowledge & Ambition",
+        line: "What happens when curiosity ignores safety and responsibility.",
+        meaning: "Wanting to learn and succeed is natural. Yet chasing knowledge or glory without thinking about right, wrong, or the safety of others can bring ruin.",
+        examples: [
+          "<strong>Victor's experiment:</strong> Locked away for two years, Victor forgets his health and family to break nature's limits. His discovery leads to the deaths of the people he loves most.",
+          "<strong>Walton's choice:</strong> Captain Walton also dreams of glory at the North Pole. Unlike Victor, he listens to his crew when the danger grows too great and turns back safely."
+        ],
+        quote: "You want knowledge and wisdom, like I once did. I paid the price for my curiosity.",
+        quoteBy: "Victor Frankenstein — Chapter I",
+        question: "Why does Captain Walton survive while Victor does not?",
+        idea: "Walton chooses the safety of his sailors over personal fame. Victor pushes past every limit until he loses everything."
+      },
+      {
+        num: "II",
+        title: "Loneliness & Isolation",
+        line: "How being cut off from love and friendship damages both heart and mind.",
+        meaning: "People need companionship and belonging to stay gentle and well. Complete solitude brings deep grief and desperate choices.",
+        examples: [
+          "<strong>The creature:</strong> Without parents, friends, or anyone who looks like him, watching the warm De Lacey home sharpens his loneliness and drives his plea for a companion.",
+          "<strong>Victor:</strong> He isolates himself inside his laboratory to build life, and later traps himself behind silence and guilt when Justine dies.",
+          "<strong>Walton:</strong> In his earliest letters, he confesses how lonely he feels with no friend to share his thoughts on the open sea."
+        ],
+        quote: "I have killed because no one loves me and because I am alone in this world.",
+        quoteBy: "The Creature — Chapter VIII",
+        question: "Could a single true friend have changed the creature's path?",
+        idea: "Very possibly. While watching the De Laceys, he wanted only to be kind and helpful. Violence grew after every door closed against him."
+      },
+      {
+        num: "III",
+        title: "Prejudice & Appearance",
+        line: "How fear of what looks different blinds people to what lies within.",
+        meaning: "<span class='vocab' data-word='prejudice'>Prejudice</span> means judging someone unfairly before getting to know them — often because of how they look.",
+        examples: [
+          "<strong>Instant rejection:</strong> Villagers hurl stones, families flee, and a man shoots the creature right after he rescues a drowning girl.",
+          "<strong>The blind old man:</strong> Old Man De Lacey is the only person who treats the creature warmly, because he cannot see his face and listens only to his gentle voice."
+        ],
+        quote: "They are kind people but I'm afraid that when they see me they'll think that I'm a monster.",
+        quoteBy: "The Creature — Chapter VII",
+        question: "What does the scene with the blind old man reveal about human judgment?",
+        idea: "It shows that sight often misleads people. When appearance is removed, kindness and loneliness are easy to recognize."
+      },
+      {
+        num: "IV",
+        title: "Nature, Nurture & Responsibility",
+        line: "Whether cruelty is born inside us or shaped by how we are treated.",
+        meaning: "A creator holds a duty to guide and care for what they bring into the world. Repeated cruelty can reshape a gentle heart.",
+        examples: [
+          "<strong>Born innocent:</strong> The creature begins like a newborn child, delighted by birdsong and eager to help the De Laceys by chopping firewood.",
+          "<strong>Victor's failure:</strong> Victor wants the glory of making life, yet <span class='vocab' data-word='abandon'>abandons</span> the creature the moment he sees its face, refusing to teach or protect it."
+        ],
+        quote: "I used to be good and kind, but I've been treated so badly that I've become cruel. You are my creator and I've come to ask you to do your duty.",
+        quoteBy: "The Creature — Chapter VI",
+        question: "Who bears greater blame for the tragedies — Victor or the creature?",
+        idea: "Both share responsibility: Victor creates and abandons a living being and stays silent at Justine's trial, while the creature chooses to harm innocent people."
+      },
+      {
+        num: "V",
+        title: "Injustice & Revenge",
+        line: "When courts fail and payback destroys both sides equally.",
+        meaning: "Human judgment is imperfect, and chasing <span class='vocab' data-word='revenge'>revenge</span> leaves emptiness rather than peace.",
+        examples: [
+          "<strong>Wrongful judgment:</strong> Innocent Justine is condemned because the locket lies in her pocket; later, Victor himself is jailed in Ireland for Henry's murder.",
+          "<strong>A hollow ending:</strong> The creature destroys Victor's family, and Victor throws away his life pursuing the creature — ending with Victor dead and the creature filled with self-hatred."
+        ],
+        quote: "You hate me for killing innocent people but I hate myself even more.",
+        quoteBy: "The Creature — Chapter X",
+        question: "Does revenge bring the creature relief once Victor dies?",
+        idea: "No. Standing over Victor's body, he feels only grief, guilt, and deeper loneliness."
+      }
+    ];
+
+    /* ============================================================
+       STATE
+       ============================================================ */
+    let currentChapter = 1;
+    let readChapters = new Set();
+    let charFilter = "all";
+    let customPortraits = {}; // stored in memory + safe localStorage attempt
+
+    try {
+      const saved = localStorage.getItem("fk_portraits_v2");
+      if (saved) customPortraits = JSON.parse(saved);
+    } catch (e) {}
+
+    let vizMode = "network";      // 'network' | 'chord' | 'matrix'
+    let mapSubset = "full";       // 'full' | 'household' | 'delacey' | 'outer'
+    let relFilter = "all";        // 'all' | 'family' | 'conflict' | 'creator' | 'mentor'
+    let focusedNodeId = null;
+    let nodePositions = {};       // allows dragging nodes smoothly
+    let netZoom = { k: 1, tx: 0, ty: 0 };
+    let dragging = null;
+
+    /* ============================================================
+       DISPLAY CONTROLS
+       ============================================================ */
+    function setFontSize(sz, btn) {
+      document.documentElement.style.setProperty("--font-size", sz);
+      document.querySelectorAll("#fs-12, #fs-135, #fs-15").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function setPaper(mode, btn) {
+      document.body.classList.remove("sepia", "night");
+      if (mode === "sepia") document.body.classList.add("sepia");
+      if (mode === "night") document.body.classList.add("night");
+      document.querySelectorAll("#th-ivory, #th-sepia, #th-night").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderViz();
+    }
+
+    function switchTab(name, btn) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("sec-" + name).classList.add("active");
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+      else {
+        const match = document.querySelector(`.nav-tab[data-tab="${name}"]`);
+        if (match) match.classList.add("active");
+      }
+      closeVocab();
+      hideTooltip();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    /* ============================================================
+       VOCABULARY POPOVER
+       ============================================================ */
+    document.addEventListener("click", (e) => {
+      const target = e.target.closest(".vocab");
+      const pop = document.getElementById("vocab-popover");
+      if (target) {
+        const key = target.dataset.word;
+        if (!VOCAB[key]) return;
+        document.getElementById("vp-title").textContent = key.charAt(0).toUpperCase() + key.slice(1);
+        document.getElementById("vp-def").textContent = VOCAB[key];
+        pop.style.display = "block";
+        const r = target.getBoundingClientRect();
+        let left = Math.min(r.left, window.innerWidth - 336);
+        let top = r.bottom + 8;
+        if (top + pop.offsetHeight > window.innerHeight - 12) top = r.top - pop.offsetHeight - 8;
+        pop.style.left = Math.max(12, left) + "px";
+        pop.style.top = Math.max(12, top) + "px";
+      } else if (!e.target.closest("#vocab-popover")) {
+        closeVocab();
+      }
+    });
+
+    function closeVocab() {
+      document.getElementById("vocab-popover").style.display = "none";
+    }
+
+    /* ============================================================
+       OVERVIEW QUIZ
+       ============================================================ */
+    function renderWholeQuiz() {
+      document.getElementById("whole-quiz").innerHTML = WHOLE_QUIZ.map((item, i) => `
+        <div class="quiz-item">
+          <div class="quiz-q">${item.q}</div>
+          <div class="quiz-opts">
+            ${item.opts.map((opt, j) => `<button class="quiz-opt" onclick="answerWhole(${i}, ${j}, this)">${opt}</button>`).join("")}
+          </div>
+          <div class="quiz-feedback" id="wq-fb-${i}"></div>
+        </div>
+      `).join("");
+    }
+
+    function answerWhole(i, j, btn) {
+      const item = WHOLE_QUIZ[i];
+      const opts = btn.parentElement.querySelectorAll(".quiz-opt");
+      opts.forEach((b, k) => {
+        b.classList.remove("correct", "wrong");
+        if (k === item.ans) b.classList.add("correct");
+        else if (k === j) b.classList.add("wrong");
+      });
+      const fb = document.getElementById("wq-fb-" + i);
+      fb.style.color = j === item.ans ? "var(--pine)" : "var(--accent)";
+      fb.textContent = (j === item.ans ? "Correct — " : "Not quite — ") + item.note;
+    }
+
+    /* ============================================================
+       CHAPTERS I–X
+       ============================================================ */
+    function updateProgress() {
+      const n = readChapters.size;
+      document.getElementById("prog-label").textContent = `${n} of 10 chapters completed`;
+      document.getElementById("nav-progress").textContent = `${n} of 10 chapters read`;
+      document.getElementById("prog-fill").style.width = (n * 10) + "%";
+    }
+
+    function renderChapterList() {
+      document.getElementById("chapter-list").innerHTML = CHAPTERS.map(ch => `
+        <button class="chap-btn ${ch.num === currentChapter ? 'active' : ''}" onclick="selectChapter(${ch.num})">
+          <span class="chap-roman">${ROMAN[ch.num - 1]}</span>
+          <span>${ch.title}</span>
+          <span class="chap-mark ${readChapters.has(ch.num) ? 'read' : ''}" aria-hidden="true"></span>
+        </button>
+      `).join("");
+      updateProgress();
+    }
+
+    function selectChapter(num) {
+      currentChapter = num;
+      renderChapterList();
+      renderChapterDetail();
+    }
+
+    function renderChapterDetail() {
+      const ch = CHAPTERS.find(c => c.num === currentChapter);
+      const done = readChapters.has(ch.num);
+      document.getElementById("chapter-detail").innerHTML = `
+        <div class="panel">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; padding-bottom:18px; border-bottom:1px solid var(--rule);">
+            <div>
+              <div class="section-kicker">Chapter ${ROMAN[ch.num - 1]} of X</div>
+              <h3 style="margin:6px 0 6px; font-size:1.85em;">${ch.title}</h3>
+              <div style="font-size:0.86em; color:var(--ink-muted);">Setting: ${ch.setting}</div>
+            </div>
+            <button class="btn ${done ? 'done' : 'ghost'} sm" onclick="toggleRead(${ch.num})">
+              ${done ? "Marked as read" : "Mark as read"}
+            </button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <span style="font-size:0.74em; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-muted); display:block; margin-bottom:6px;">Figures in this chapter</span>
+            ${ch.characters.map(c => `<span class="chip clickable" onclick="jumpToCharacter('${c.replace(/'/g, "\\'")}')">${c}</span>`).join("")}
+          </div>
+
+          <ol class="story-points">
+            ${ch.points.map(p => `<li>${p}</li>`).join("")}
+          </ol>
+
+          <div class="pull-quote">
+            <blockquote>“${ch.quote}”</blockquote>
+            <cite>${ch.quoteBy}</cite>
+          </div>
+
+          <div class="reflection-box">
+            <div class="quiz-q">Chapter check: ${ch.quiz.q}</div>
+            <div class="quiz-opts stacked">
+              ${ch.quiz.opts.map((opt, idx) => `<button class="quiz-opt" onclick="answerChap(${ch.num}, ${idx}, this)">${opt}</button>`).join("")}
+            </div>
+            <div class="quiz-feedback" id="cq-fb"></div>
+          </div>
+
+          <div class="chapter-footer-nav">
+            <button class="btn ghost sm" ${ch.num === 1 ? "disabled" : ""} onclick="selectChapter(${ch.num - 1})">&larr; Previous chapter</button>
+            <button class="btn sm" ${ch.num === 10 ? "disabled" : ""} onclick="selectChapter(${ch.num + 1})">Next chapter &rarr;</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function answerChap(num, idx, btn) {
+      const ch = CHAPTERS.find(c => c.num === num);
+      btn.parentElement.querySelectorAll(".quiz-opt").forEach((b, k) => {
+        b.classList.remove("correct", "wrong");
+        if (k === ch.quiz.ans) b.classList.add("correct");
+        else if (k === idx) b.classList.add("wrong");
+      });
+      const fb = document.getElementById("cq-fb");
+      if (idx === ch.quiz.ans) {
+        fb.style.color = "var(--pine)";
+        fb.textContent = "Well read — " + ch.quiz.note;
+        readChapters.add(num);
+        renderChapterList();
+      } else {
+        fb.style.color = "var(--accent)";
+        fb.textContent = "Try again — " + ch.quiz.note;
+      }
+    }
+
+    function toggleRead(num) {
+      if (readChapters.has(num)) readChapters.delete(num);
+      else readChapters.add(num);
+      renderChapterList();
+      renderChapterDetail();
+    }
+
+    function resetProgress() {
+      readChapters.clear();
+      renderChapterList();
+      renderChapterDetail();
+    }
+
+    function jumpToCharacter(name) {
+      switchTab("characters");
+      charFilter = "all";
+      document.querySelectorAll("#sec-characters .pill-btn").forEach((b, i) => b.classList.toggle("active", i === 0));
+      const box = document.getElementById("char-search");
+      if (name.includes("Sailor")) box.value = "Supporting";
+      else box.value = name.split(" ")[0];
+      renderCharacters();
+    }
+
+    /* ============================================================
+       CHARACTER GALLERY & PORTRAIT PLACEMENT
+       ============================================================ */
+    let activeUploadCharId = null;
+
+    function triggerPortraitUpload(id) {
+      activeUploadCharId = id;
+      const input = document.getElementById("portrait-uploader");
+      input.value = "";
+      input.click();
+    }
+
+    document.getElementById("portrait-uploader").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file || !activeUploadCharId) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        customPortraits[activeUploadCharId] = reader.result;
+        try { localStorage.setItem("fk_portraits_v2", JSON.stringify(customPortraits)); } catch (err) {}
+        renderCharacters();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function clearPortrait(id) {
+      delete customPortraits[id];
+      try { localStorage.setItem("fk_portraits_v2", JSON.stringify(customPortraits)); } catch (err) {}
+      renderCharacters();
+    }
+
+    function setCharFilter(group, btn) {
+      charFilter = group;
+      document.querySelectorAll("#sec-characters .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderCharacters();
+    }
+
+    function renderCharacters() {
+      const q = document.getElementById("char-search").value.trim().toLowerCase();
+      const items = CHARACTERS.filter(c => {
+        const okGroup = charFilter === "all" || c.group === charFilter;
+        const text = (c.name + " " + c.role + " " + c.desc + " " + c.actions + " " + c.fate + " " + c.chapters).toLowerCase();
+        return okGroup && (!q || text.includes(q));
+      });
+      const grid = document.getElementById("char-grid");
+      if (!items.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;"><p style="margin:0; color:var(--ink-muted);">No character matched “${q}”.</p></div>`;
+        return;
+      }
+      grid.innerHTML = items.map(c => {
+        const imgUrl = customPortraits[c.id];
+        return `
+          <article class="char-card">
+            <div class="portrait-column">
+              <div class="portrait-frame">
+                ${imgUrl ? `<img src="${imgUrl}" alt="Portrait of ${c.name}" />` : c.emblem}
+              </div>
+              <button class="portrait-action" onclick="triggerPortraitUpload('${c.id}')">${imgUrl ? "Replace" : "Place portrait"}</button>
+              ${imgUrl ? `<button class="portrait-action" onclick="clearPortrait('${c.id}')" style="opacity:0.65;">Remove</button>` : ""}
+            </div>
+            <div class="char-body">
+              <div class="char-header">
+                <h3 class="char-name">${c.name}</h3>
+                <div class="char-role">${c.role}</div>
+              </div>
+              <div>
+                <span class="chip ${c.group === 'main' ? 'slate' : c.group === 'family' ? 'pine' : c.group === 'delacey' ? 'ochre' : 'plum'}">${c.groupLabel}</span>
+                <span class="chip">${c.chapters}</span>
+              </div>
+              <p class="char-desc">${c.desc}</p>
+              <div class="char-detail-list">
+                <div><strong>Actions:</strong> ${c.actions}</div>
+                <div style="margin-top:5px;"><strong>Ending:</strong> ${c.fate}</div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    /* ============================================================
+       RELATIONSHIP VISUALIZATION SUITE
+       1) Network Graph (Curved Bezier, drag, zoom, spotlight)
+       2) Chord Diagram (Circular proportional ribbons)
+       3) Matrix View (Adjacency grid heatmap)
+       ============================================================ */
+    function getActiveData() {
+      const allowed = new Set(SUBSETS[mapSubset]);
+      const nodes = NODES_ALL.filter(n => allowed.has(n.id));
+      const edges = EDGES_ALL.filter(e =>
+        allowed.has(e.from) &&
+        allowed.has(e.to) &&
+        (relFilter === "all" || e.type === relFilter)
+      );
+      return { nodes, edges };
+    }
+
+    function ensurePositions(nodes) {
+      const key = mapSubset;
+      if (!nodePositions[key]) {
+        nodePositions[key] = {};
+        const preset = SUBSET_COORDS[key] || {};
+        nodes.forEach((n, idx) => {
+          if (preset[n.id]) nodePositions[key][n.id] = [preset[n.id][0], preset[n.id][1]];
+          else nodePositions[key][n.id] = [n.x, n.y];
+        });
+      }
+      return nodePositions[key];
+    }
+
+    function setVizMode(mode, btn) {
+      vizMode = mode;
+      document.querySelectorAll(".seg-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("zoom-controls").style.display = mode === "network" ? "flex" : "none";
+      const hint = document.getElementById("viz-hint-text");
+      if (mode === "network") hint.textContent = "Click a character to inspect bonds; drag nodes to rearrange.";
+      else if (mode === "chord") hint.textContent = "Hover or click an arc or ribbon to trace shared connections.";
+      else hint.textContent = "Hover or click any coloured cell to read the bond between two figures.";
+      renderViz();
+    }
+
+    function setMapSubset(subset, btn) {
+      mapSubset = subset;
+      focusedNodeId = null;
+      netZoom = { k: 1, tx: 0, ty: 0 };
+      document.querySelectorAll("#subset-pills .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderViz();
+      renderDossierDefault();
+      renderRelTable();
+    }
+
+    function setRelFilter(type, btn) {
+      relFilter = type;
+      document.querySelectorAll("[data-rtype]").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderViz();
+      if (focusedNodeId) showNodeDossier(focusedNodeId);
+      renderRelTable();
+    }
+
+    function clearVizFocus() {
+      focusedNodeId = null;
+      netZoom = { k: 1, tx: 0, ty: 0 };
+      relFilter = "all";
+      document.querySelectorAll("[data-rtype]").forEach(b => b.classList.toggle("active", b.dataset.rtype === "all"));
+      renderViz();
+      renderDossierDefault();
+      renderRelTable();
+    }
+
+    function zoomNetwork(factor) {
+      netZoom.k = Math.max(0.65, Math.min(2.2, netZoom.k * factor));
+      const g = document.getElementById("net-transform");
+      if (g) g.setAttribute("transform", `translate(${500 * (1 - netZoom.k) + netZoom.tx}, ${310 * (1 - netZoom.k) + netZoom.ty}) scale(${netZoom.k})`);
+    }
+
+    function resetNetworkZoom() {
+      netZoom = { k: 1, tx: 0, ty: 0 };
+      const g = document.getElementById("net-transform");
+      if (g) g.setAttribute("transform", `translate(0,0) scale(1)`);
+    }
+
+    function themeVars() {
+      const dark = document.body.classList.contains("night");
+      const sepia = document.body.classList.contains("sepia");
+      return {
+        surface: dark ? "#1E2225" : (sepia ? "#FAF4E8" : "#FFFDF8"),
+        ink: dark ? "#EAE4D9" : (sepia ? "#2B2118" : "#1F2421"),
+        muted: dark ? "#938C80" : (sepia ? "#786757" : "#6C726C"),
+        rule: dark ? "#30363B" : (sepia ? "#D3C3AA" : "#DAD1C1"),
+        ring: dark ? "rgba(234,228,217,0.06)" : "rgba(31,36,33,0.055)",
+        halo: dark ? "#141718" : (sepia ? "#FAF4E8" : "#FFFDF8")
+      };
+    }
+
+    function renderViz() {
+      if (vizMode === "network") drawNetwork();
+      else if (vizMode === "chord") drawChord();
+      else drawMatrix();
+    }
+
+    /* ---- 1. NETWORK GRAPH ---- */
+    function drawNetwork() {
+      const svg = document.getElementById("viz-svg");
+      svg.setAttribute("viewBox", "0 0 1000 620");
+      const { nodes, edges } = getActiveData();
+      const pos = ensurePositions(nodes);
+      const t = themeVars();
+
+      const connected = new Set();
+      if (focusedNodeId) {
+        connected.add(focusedNodeId);
+        edges.forEach(e => {
+          if (e.from === focusedNodeId) connected.add(e.to);
+          if (e.to === focusedNodeId) connected.add(e.from);
+        });
+      }
+
+      const defs = `
+        <defs>
+          ${Object.entries(REL_COLORS).map(([k, col]) => `
+            <marker id="arrow-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="${col}" opacity="0.82"/>
+            </marker>
+          `).join("")}
+          <filter id="medallionShadow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#1F2421" flood-opacity="0.13"/>
+          </filter>
+        </defs>
+      `;
+
+      const guideRings = `
+        <g opacity="1">
+          <circle cx="500" cy="310" r="135" fill="none" stroke="${t.ring}" stroke-width="1" stroke-dasharray="3,6"/>
+          <circle cx="500" cy="310" r="245" fill="none" stroke="${t.ring}" stroke-width="1" stroke-dasharray="3,6"/>
+          <circle cx="500" cy="310" r="355" fill="none" stroke="${t.ring}" stroke-width="1"/>
+        </g>
+      `;
+
+      const nodeById = {};
+      nodes.forEach(n => { nodeById[n.id] = n; });
+
+      let edgeMarkup = "";
+      let badgeMarkup = "";
+
+      edges.forEach((e, idx) => {
+        const p1 = pos[e.from];
+        const p2 = pos[e.to];
+        const n1 = nodeById[e.from];
+        const n2 = nodeById[e.to];
+        const col = REL_COLORS[e.type];
+        const active = !focusedNodeId || e.from === focusedNodeId || e.to === focusedNodeId;
+
+        const dx = p2[0] - p1[0];
+        const dy = p2[1] - p1[1];
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+
+        // Trim endpoints to circle edges cleanly
+        const sx = p1[0] + ux * (n1.r + 3);
+        const sy = p1[1] + uy * (n1.r + 3);
+        const ex = p2[0] - ux * (n2.r + 6);
+        const ey = p2[1] - uy * (n2.r + 6);
+
+        // Smooth arc curvature
+        const curveSign = (idx % 2 === 0 ? 1 : -1);
+        const bend = Math.min(48, dist * 0.14) * curveSign;
+        const cx = (sx + ex) / 2 - uy * bend;
+        const cy = (sy + ey) / 2 + ux * bend;
+
+        const dash = e.type === "conflict" ? `stroke-dasharray="6,5"` : "";
+        const sw = focusedNodeId && active ? 2.6 : 1.45;
+        const op = !focusedNodeId ? 0.58 : (active ? 0.92 : 0.08);
+        const showArrow = e.type === "conflict" || e.type === "creator";
+
+        edgeMarkup += `<path class="edge-path ${focusedNodeId && !active ? 'dim' : ''}"
+          d="M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}"
+          stroke="${col}" stroke-width="${sw}" ${dash} opacity="${op}"
+          ${showArrow ? `marker-end="url(#arrow-${e.type})"` : ""}
+          data-from="${e.from}" data-to="${e.to}"
+          onmouseenter="hoverEdge(event, ${idx})"
+          onmouseleave="hideTooltip()"
+          onclick="clickEdge(${idx})"
+        />`;
+
+        // Render clean floating labels only when focused (so default view is airy & decent!)
+        if (focusedNodeId && active) {
+          const lx = 0.25 * sx + 0.5 * cx + 0.25 * ex;
+          const ly = 0.25 * sy + 0.5 * cy + 0.25 * ey;
+          const w = e.label.length * 5.6 + 16;
+          badgeMarkup += `
+            <g class="edge-badge">
+              <rect x="${lx - w / 2}" y="${ly - 10}" width="${w}" height="20" rx="10" fill="${t.surface}" stroke="${col}" stroke-width="0.9" opacity="0.96"/>
+              <text x="${lx}" y="${ly + 3.5}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="${col}">${e.label}</text>
+            </g>
+          `;
+        }
+      });
+
+      const nodeMarkup = nodes.map(n => {
+        const [x, y] = pos[n.id];
+        const isFocus = focusedNodeId === n.id;
+        const dim = focusedNodeId && !connected.has(n.id);
+        const initials = n.short.split(" ").map(w => w[0]).join("").slice(0, 2).toUpperCase();
+        const labelText = n.label;
+        const lw = labelText.length * 6.4 + 14;
+        return `
+          <g class="node-group ${dim ? 'dim' : ''}" transform="translate(${x.toFixed(1)}, ${y.toFixed(1)})"
+             data-nid="${n.id}"
+             onmousedown="startDrag(event, '${n.id}')"
+             onmouseenter="hoverNode(event, '${n.id}')"
+             onmouseleave="hideTooltip()"
+             onclick="clickNode(event, '${n.id}')">
+            ${isFocus ? `<circle r="${n.r + 9}" fill="none" stroke="#8C3B2B" stroke-width="1.4" stroke-dasharray="3,3"/>` : ""}
+            <circle r="${n.r + 2.5}" fill="${t.halo}" filter="url(#medallionShadow)"/>
+            <circle r="${n.r}" fill="${n.color}" stroke="${t.surface}" stroke-width="2"/>
+            <text y="5" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="${n.r > 25 ? 16 : 13}" font-weight="700" fill="#FFFDF8" letter-spacing="0.8">${initials}</text>
+            <rect x="${-lw / 2}" y="${n.r + 7}" width="${lw}" height="18" rx="4" fill="${t.surface}" opacity="0.92"/>
+            <text y="${n.r + 20}" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-size="13.5" font-weight="600" fill="${t.ink}">${labelText}</text>
+          </g>
+        `;
+      }).join("");
+
+      const tx = 500 * (1 - netZoom.k) + netZoom.tx;
+      const ty = 310 * (1 - netZoom.k) + netZoom.ty;
+      svg.innerHTML = `${defs}<g id="net-transform" transform="translate(${tx}, ${ty}) scale(${netZoom.k})">${guideRings}${edgeMarkup}${nodeMarkup}${badgeMarkup}</g>`;
+    }
+
+    /* Drag nodes cleanly */
+    let draggedMoved = false;
+    function startDrag(ev, id) {
+      if (ev.button !== 0) return;
+      ev.stopPropagation();
+      const svg = document.getElementById("viz-svg");
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      const ctm = svg.getScreenCTM().inverse();
+      const p = pt.matrixTransform(ctm);
+      const cur = nodePositions[mapSubset][id];
+      dragging = { id, startX: p.x, startY: p.y, origX: cur[0], origY: cur[1] };
+      draggedMoved = false;
+    }
+
+    window.addEventListener("mousemove", (ev) => {
+      if (!dragging) return;
+      const svg = document.getElementById("viz-svg");
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX; pt.y = ev.clientY;
+      const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+      const dx = (p.x - dragging.startX) / netZoom.k;
+      const dy = (p.y - dragging.startY) / netZoom.k;
+      if (Math.hypot(dx, dy) > 3) draggedMoved = true;
+      const nx = Math.max(55, Math.min(945, dragging.origX + dx));
+      const ny = Math.max(55, Math.min(555, dragging.origY + dy));
+      nodePositions[mapSubset][dragging.id] = [nx, ny];
+      drawNetwork();
+    });
+
+    window.addEventListener("mouseup", () => {
+      dragging = null;
+    });
+
+    function clickNode(ev, id) {
+      ev.stopPropagation();
+      if (draggedMoved) return;
+      focusedNodeId = focusedNodeId === id ? null : id;
+      renderViz();
+      if (focusedNodeId) showNodeDossier(id);
+      else renderDossierDefault();
+    }
+
+    function clickEdge(idx) {
+      const { edges } = getActiveData();
+      const e = edges[idx];
+      if (!e) return;
+      showEdgeDossier(e);
+    }
+
+    /* ---- 2. PROPORTIONAL CHORD DIAGRAM ---- */
+    function drawChord() {
+      const svg = document.getElementById("viz-svg");
+      svg.setAttribute("viewBox", "0 0 1000 620");
+      const { nodes, edges } = getActiveData();
+      const t = themeVars();
+
+      const cx = 500, cy = 310, innerR = 198, outerR = 216, labelR = 232;
+      const degree = {};
+      nodes.forEach(n => degree[n.id] = 0);
+      edges.forEach(e => {
+        degree[e.from] = (degree[e.from] || 0) + 1;
+        degree[e.to] = (degree[e.to] || 0) + 1;
+      });
+
+      const activeNodes = nodes.filter(n => degree[n.id] > 0);
+      const totalDeg = activeNodes.reduce((s, n) => s + degree[n.id], 0) || 1;
+      const gap = 0.045;
+      const usable = Math.PI * 2 - gap * activeNodes.length;
+
+      let angle = -Math.PI / 2;
+      const arcs = {};
+      const cursors = {};
+      activeNodes.forEach(n => {
+        const span = (degree[n.id] / totalDeg) * usable;
+        arcs[n.id] = { start: angle, end: angle + span, mid: angle + span / 2, node: n };
+        cursors[n.id] = angle;
+        angle += span + gap;
+      });
+
+      function polar(r, a) {
+        return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+      }
+
+      function arcPath(r0, r1, a0, a1) {
+        const [x0, y0] = polar(r1, a0);
+        const [x1, y1] = polar(r1, a1);
+        const [x2, y2] = polar(r0, a1);
+        const [x3, y3] = polar(r0, a0);
+        const big = (a1 - a0) > Math.PI ? 1 : 0;
+        return `M ${x0} ${y0} A ${r1} ${r1} 0 ${big} 1 ${x1} ${y1} L ${x2} ${y2} A ${r0} ${r0} 0 ${big} 0 ${x3} ${y3} Z`;
+      }
+
+      let ribbons = "";
+      edges.forEach((e, idx) => {
+        if (!arcs[e.from] || !arcs[e.to]) return;
+        const stepA = (arcs[e.from].end - arcs[e.from].start) / degree[e.from];
+        const stepB = (arcs[e.to].end - arcs[e.to].start) / degree[e.to];
+        const sa0 = cursors[e.from], sa1 = sa0 + stepA; cursors[e.from] += stepA;
+        const sb0 = cursors[e.to], sb1 = sb0 + stepB; cursors[e.to] += stepB;
+
+        const [p0x, p0y] = polar(innerR - 2, sa0);
+        const [p1x, p1y] = polar(innerR - 2, sa1);
+        const [q0x, q0y] = polar(innerR - 2, sb0);
+        const [q1x, q1y] = polar(innerR - 2, sb1);
+
+        const col = REL_COLORS[e.type];
+        const isHit = !focusedNodeId || e.from === focusedNodeId || e.to === focusedNodeId;
+        const op = !focusedNodeId ? 0.34 : (isHit ? 0.72 : 0.05);
+
+        const d = `M ${p0x} ${p0y} A ${innerR - 2} ${innerR - 2} 0 0 1 ${p1x} ${p1y} ` +
+                  `Q ${cx} ${cy} ${q0x} ${q0y} ` +
+                  `A ${innerR - 2} ${innerR - 2} 0 0 1 ${q1x} ${q1y} ` +
+                  `Q ${cx} ${cy} ${p0x} ${p0y} Z`;
+        ribbons += `<path class="chord-ribbon" d="${d}" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="0.4" stroke-opacity="${op}"
+          onmouseenter="hoverEdge(event, ${idx})" onmouseleave="hideTooltip()" onclick="clickEdge(${idx})" />`;
+      });
+
+      let outerMarkup = "";
+      activeNodes.forEach(n => {
+        const a = arcs[n.id];
+        const isDim = focusedNodeId && focusedNodeId !== n.id && !edges.some(e => (e.from === focusedNodeId && e.to === n.id) || (e.to === focusedNodeId && e.from === n.id));
+        const op = isDim ? 0.22 : 1;
+        const deg = (a.mid * 180) / Math.PI;
+        const flip = a.mid > Math.PI / 2 && a.mid < (3 * Math.PI) / 2;
+        const [lx, ly] = polar(labelR, a.mid);
+        const rot = flip ? deg + 180 : deg;
+        const anchor = flip ? "end" : "start";
+
+        outerMarkup += `
+          <g class="chord-arc" opacity="${op}" onclick="clickChordNode('${n.id}')" onmouseenter="hoverNode(event, '${n.id}')" onmouseleave="hideTooltip()">
+            <path d="${arcPath(innerR, outerR, a.start, a.end)}" fill="${n.color}" stroke="${t.surface}" stroke-width="1"/>
+            <text x="${lx}" y="${ly}" text-anchor="${anchor}" dominant-baseline="middle"
+              transform="rotate(${rot.toFixed(1)}, ${lx.toFixed(1)}, ${ly.toFixed(1)})"
+              font-family="Cormorant Garamond, Georgia, serif" font-size="14" font-weight="600" fill="${t.ink}">${n.label}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = `<rect width="1000" height="620" fill="${t.surface}"/>
+        <circle cx="${cx}" cy="${cy}" r="${innerR}" fill="none" stroke="${t.rule}" stroke-width="0.6"/>
+        ${ribbons}${outerMarkup}
+        <text x="26" y="34" font-family="Cormorant Garamond, Georgia, serif" font-size="18" font-weight="600" fill="${t.ink}">Relationship Chord</text>
+        <text x="26" y="52" font-family="Inter, sans-serif" font-size="10.5" fill="${t.muted}">Arc size reflects total connections shown</text>`;
+    }
+
+    function clickChordNode(id) {
+      focusedNodeId = focusedNodeId === id ? null : id;
+      drawChord();
+      if (focusedNodeId) showNodeDossier(id);
+      else renderDossierDefault();
+    }
+
+    /* ---- 3. ADJACENCY MATRIX VIEW ---- */
+    function drawMatrix() {
+      const svg = document.getElementById("viz-svg");
+      const { nodes, edges } = getActiveData();
+      const t = themeVars();
+
+      const n = nodes.length;
+      const cell = Math.min(34, Math.floor(420 / Math.max(n, 1)));
+      const gridSize = cell * n;
+      const startX = Math.max(150, (1000 - gridSize) / 2 + 20);
+      const startY = 148;
+      svg.setAttribute("viewBox", `0 0 1000 ${Math.max(580, startY + gridSize + 40)}`);
+
+      const lookup = {};
+      edges.forEach((e, idx) => {
+        lookup[e.from + "|" + e.to] = { e, idx };
+        lookup[e.to + "|" + e.from] = { e, idx };
+      });
+
+      let grid = `<rect width="1000" height="${Math.max(580, startY + gridSize + 40)}" fill="${t.surface}"/>
+        <text x="26" y="34" font-family="Cormorant Garamond, Georgia, serif" font-size="18" font-weight="600" fill="${t.ink}">Relationship Matrix</text>
+        <text x="26" y="52" font-family="Inter, sans-serif" font-size="10.5" fill="${t.muted}">Each mark indicates a bond shared in the book</text>`;
+
+      // Column headers
+      nodes.forEach((col, j) => {
+        const cx = startX + j * cell + cell / 2;
+        const dim = focusedNodeId && focusedNodeId !== col.id;
+        grid += `<text x="${cx}" y="${startY - 12}" text-anchor="start" transform="rotate(-48, ${cx}, ${startY - 12})"
+          font-family="Cormorant Garamond, Georgia, serif" font-size="13" font-weight="600" fill="${dim ? t.muted : t.ink}"
+          style="cursor:pointer;" onclick="clickChordNode('${col.id}')">${col.short}</text>`;
+      });
+
+      // Row headers + cells
+      nodes.forEach((row, i) => {
+        const ry = startY + i * cell;
+        const dimRow = focusedNodeId && focusedNodeId !== row.id;
+        grid += `<text x="${startX - 12}" y="${ry + cell / 2 + 4}" text-anchor="end"
+          font-family="Cormorant Garamond, Georgia, serif" font-size="13" font-weight="600" fill="${dimRow ? t.muted : t.ink}"
+          style="cursor:pointer;" onclick="clickChordNode('${row.id}')">${row.short}</text>`;
+
+        nodes.forEach((col, j) => {
+          const cx = startX + j * cell;
+          const isDiag = i === j;
+          const hit = lookup[row.id + "|" + col.id];
+          const isFocusCell = focusedNodeId && (row.id === focusedNodeId || col.id === focusedNodeId);
+          grid += `<rect x="${cx}" y="${ry}" width="${cell}" height="${cell}" fill="${isDiag ? t.rule : (isFocusCell ? 'rgba(140,59,43,0.06)' : 'transparent')}" opacity="${isDiag ? 0.35 : 1}" stroke="${t.rule}" stroke-width="0.6"/>`;
+          if (hit) {
+            const colHex = REL_COLORS[hit.e.type];
+            const op = focusedNodeId && !isFocusCell ? 0.18 : 0.92;
+            const r = cell * 0.27;
+            if (hit.e.type === "conflict") {
+              // crisp diamond for conflict
+              const mx = cx + cell / 2, my = ry + cell / 2;
+              grid += `<polygon points="${mx},${my - r - 1} ${mx + r + 1},${my} ${mx},${my + r + 1} ${mx - r - 1},${my}" fill="${colHex}" opacity="${op}" style="cursor:pointer;" onmouseenter="hoverEdge(event, ${hit.idx})" onmouseleave="hideTooltip()" onclick="clickEdge(${hit.idx})"/>`;
+            } else {
+              grid += `<circle cx="${cx + cell / 2}" cy="${ry + cell / 2}" r="${r}" fill="${colHex}" opacity="${op}" style="cursor:pointer;" onmouseenter="hoverEdge(event, ${hit.idx})" onmouseleave="hideTooltip()" onclick="clickEdge(${hit.idx})"/>`;
+            }
+          }
+        });
+      });
+
+      svg.innerHTML = grid;
+    }
+
+    /* ---- Tooltips & Dossier ---- */
+    function hoverNode(ev, id) {
+      if (dragging) return;
+      const n = NODES_ALL.find(x => x.id === id);
+      const { edges } = getActiveData();
+      const count = edges.filter(e => e.from === id || e.to === id).length;
+      showTooltip(ev, n.label, `${n.role} &middot; ${count} bond${count === 1 ? "" : "s"} shown`);
+    }
+
+    function hoverEdge(ev, idx) {
+      const { edges } = getActiveData();
+      const e = edges[idx];
+      if (!e) return;
+      const a = NODES_ALL.find(x => x.id === e.from).short;
+      const b = NODES_ALL.find(x => x.id === e.to).short;
+      showTooltip(ev, `${a} & ${b}`, `${e.label}`);
+    }
+
+    function showTooltip(ev, title, body) {
+      const tip = document.getElementById("viz-tooltip");
+      tip.innerHTML = `<strong>${title}</strong><span>${body}</span>`;
+      tip.style.display = "block";
+      let x = ev.clientX + 14;
+      let y = ev.clientY + 14;
+      if (x + 250 > window.innerWidth) x = ev.clientX - 240;
+      if (y + 80 > window.innerHeight) y = ev.clientY - 75;
+      tip.style.left = x + "px";
+      tip.style.top = y + "px";
+    }
+
+    function hideTooltip() {
+      document.getElementById("viz-tooltip").style.display = "none";
+    }
+
+    function renderDossierDefault() {
+      const { nodes, edges } = getActiveData();
+      document.getElementById("viz-dossier").innerHTML = `
+        <h3>Relationship Guide</h3>
+        <div class="dossier-sub">${nodes.length} characters &middot; ${edges.length} connections in view</div>
+        <p style="font-size:0.9em; color:var(--ink-soft); margin:0 0 14px;">Select any character circle, chord arc, or matrix dot to examine their personal ties in detail.</p>
+        <div style="font-size:0.72em; letter-spacing:0.12em; text-transform:uppercase; font-weight:700; color:var(--ink-muted); margin-bottom:8px;">Quick Spotlight</div>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          ${["victor", "monster", "elizabeth", "walton", "oldman"].filter(id => nodes.some(n => n.id === id)).map(id => {
+            const n = NODES_ALL.find(x => x.id === id);
+            return `<span class="chip clickable" onclick="spotlightNode('${id}')">${n.label}</span>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function spotlightNode(id) {
+      focusedNodeId = id;
+      renderViz();
+      showNodeDossier(id);
+    }
+
+    function showNodeDossier(id) {
+      const n = NODES_ALL.find(x => x.id === id);
+      const { edges } = getActiveData();
+      const rels = edges.filter(e => e.from === id || e.to === id);
+      const charInfo = CHARACTERS.find(c => c.id === id);
+      document.getElementById("viz-dossier").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+          <h3>${n.label}</h3>
+          <button class="skip-link" onclick="clearVizFocus()">Reset</button>
+        </div>
+        <div class="dossier-sub">${n.role} &middot; ${rels.length} connection${rels.length === 1 ? "" : "s"}</div>
+        ${charInfo ? `<p style="font-size:0.86em; color:var(--ink-soft); margin:0 0 14px;">${charInfo.desc}</p>` : ""}
+        ${rels.map(e => {
+          const otherId = e.from === id ? e.to : e.from;
+          const other = NODES_ALL.find(x => x.id === otherId);
+          return `
+            <div class="conn-card" onclick="spotlightNode('${otherId}')">
+              <div class="conn-top">
+                <span class="conn-name">${other.label}</span>
+                <span class="conn-type" style="color:${REL_COLORS[e.type]};">${REL_LABELS[e.type]}</span>
+              </div>
+              <div class="conn-label">${e.label}</div>
+              <div class="conn-desc">${e.detail}</div>
+            </div>
+          `;
+        }).join("") || `<p style="font-size:0.88em; color:var(--ink-muted);">No bonds match the current filter.</p>`}
+      `;
+    }
+
+    function showEdgeDossier(e) {
+      const a = NODES_ALL.find(x => x.id === e.from);
+      const b = NODES_ALL.find(x => x.id === e.to);
+      document.getElementById("viz-dossier").innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+          <h3>${a.short} &amp; ${b.short}</h3>
+          <button class="skip-link" onclick="clearVizFocus()">Reset</button>
+        </div>
+        <div class="dossier-sub" style="color:${REL_COLORS[e.type]}; font-weight:600;">${REL_LABELS[e.type]}</div>
+        <div class="conn-card" style="cursor:default;">
+          <div class="conn-label">${e.label}</div>
+          <div class="conn-desc" style="margin-top:4px; color:var(--ink-soft);">${e.detail}</div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap;">
+          <button class="btn ghost sm" onclick="spotlightNode('${a.id}')">Inspect ${a.short}</button>
+          <button class="btn ghost sm" onclick="spotlightNode('${b.id}')">Inspect ${b.short}</button>
+        </div>
+      `;
+    }
+
+    function renderRelTable() {
+      const { edges } = getActiveData();
+      const body = document.getElementById("rel-table-body");
+      body.innerHTML = edges.map(e => {
+        const a = NODES_ALL.find(x => x.id === e.from).label;
+        const b = NODES_ALL.find(x => x.id === e.to).label;
+        return `
+          <tr>
+            <td><strong>${a}</strong></td>
+            <td><span class="chip" style="color:${REL_COLORS[e.type]}; border-color:${REL_COLORS[e.type]}; background:transparent;">${e.label}</span></td>
+            <td><strong>${b}</strong></td>
+            <td>${e.detail}</td>
+          </tr>
+        `;
+      }).join("") || `<tr><td colspan="4">No bonds match the current filter.</td></tr>`;
+    }
+
+    /* ============================================================
+       THEMES ACCORDION
+       ============================================================ */
+    function renderThemes() {
+      document.getElementById("themes-list").innerHTML = THEMES.map((t, i) => `
+        <div class="theme-item ${i === 0 ? 'open' : ''}" id="theme-${i}">
+          <button class="theme-trigger" onclick="toggleTheme(${i})">
+            <span class="theme-index">${t.num}</span>
+            <span>
+              <div class="theme-heading">${t.title}</div>
+              <div class="theme-summary-line">${t.line}</div>
+            </span>
+            <span class="theme-plus">+</span>
+          </button>
+          <div class="theme-panel">
+            <p style="margin:18px 0 6px; color:var(--ink-soft);">${t.meaning}</p>
+            <ul class="theme-examples">
+              ${t.examples.map(ex => `<li>${ex}</li>`).join("")}
+            </ul>
+            <div class="pull-quote">
+              <blockquote>“${t.quote}”</blockquote>
+              <cite>${t.quoteBy}</cite>
+            </div>
+            <div class="reflection-box">
+              <div style="font-weight:600; font-size:0.94em; color:var(--ink);">Question to consider: ${t.question}</div>
+              <button class="btn ghost sm" style="margin-top:10px;" onclick="toggleIdea(${i}, this)">Show sample thought</button>
+              <div class="sample-answer" id="idea-${i}">${t.idea}</div>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function toggleTheme(i) {
+      document.getElementById("theme-" + i).classList.toggle("open");
+    }
+
+    function toggleIdea(i, btn) {
+      const shown = document.getElementById("idea-" + i).classList.toggle("show");
+      btn.textContent = shown ? "Hide sample thought" : "Show sample thought";
+    }
+
+    /* ============================================================
+       INITIALIZE
+       ============================================================ */
+    renderWholeQuiz();
+    renderChapterList();
+    renderChapterDetail();
+    renderCharacters();
+    renderViz();
+    renderDossierDefault();
+    renderRelTable();
+    renderThemes();
+  </script>
+</body>
+</html>
